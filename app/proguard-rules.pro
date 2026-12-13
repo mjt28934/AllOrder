@@ -1,0 +1,1 @@
+# AllOrder proguard rules

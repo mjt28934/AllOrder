@@ -1,0 +1,28 @@
+# Build output
+/app/build/
+/build/
+.gradle/
+local.properties
+
+# Generated / large local files (APK is distributed via Releases)
+*.apk
+*.aab
+*.zip
+
+# Signing key - NEVER commit; keep backed up privately
+release-key.jks
+keystore.properties
+
+# Local scratch files
+add_covers.py
+tmdb_5000_movies.csv
+tmdb_5000_movies_meta.csv
+ml_poster.csv
+ml_url.csv
+allorder-*.png
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

@@ -14,6 +14,14 @@ enum class OrderMode(val label: String) {
     CHRONOLOGICAL("Chronological")
 }
 
+enum class FranchiseCategory(val label: String, val emoji: String) {
+    SUPERHERO("Superheroes", "🦸"),
+    SCIFI_FANTASY("Sci-Fi & Fantasy", "🌌"),
+    ANIME_CARTOON("Anime & Cartoons", "🎌"),
+    ACTION("Action", "💥"),
+    BOOKS("Books & Sagas", "📚")
+}
+
 data class Entry(
     val id: String,
     val title: String,
@@ -35,7 +43,23 @@ data class Franchise(
     val emoji: String,
     val entries: List<Entry>,
     val tip: String = ""
-)
+) {
+    val category: FranchiseCategory
+        get() = when (id) {
+            "mcu", "dc", "animated_mcu", "xmen", "batman_live", "spiderman_all", "theboys", "invincible" ->
+                FranchiseCategory.SUPERHERO
+            "avatar", "pokemon", "naruto", "onepiece", "dragonball", "ghibli", "aot" ->
+                FranchiseCategory.ANIME_CARTOON
+            "bond", "fastfurious", "johnwick", "missionimpossible", "indianajones" ->
+                FranchiseCategory.ACTION
+            "harrypotter", "lotr", "narnia", "dune", "hungergames", "witcher", "percyjackson", "got" ->
+                FranchiseCategory.BOOKS
+            else -> FranchiseCategory.SCIFI_FANTASY
+        }
+
+    val heroEntry: Entry?
+        get() = entries.firstOrNull { it.type == MediaType.MOVIE } ?: entries.firstOrNull()
+}
 
 object FranchiseData {
 
@@ -649,6 +673,236 @@ object FranchiseData {
                 e("kaiju_newempire","Godzilla x Kong: The New Empire",MediaType.MOVIE,2024,7,"115 min","They team up against the Skar King."),
                 e("kaiju_minusone","Godzilla Minus One",MediaType.MOVIE,2023,8,"124 min","Standalone Toho film — 1945 Japan."),
                 e("kaiju_son","Monarch: Legacy of Monsters",MediaType.SERIES,2023,9,"2 seasons","Series bridging the films (spans 1950s–2010s).")
+            )
+        ),
+
+        // ---------------- DRAGON BALL ----------------
+        Franchise(
+            id = "dragonball",
+            name = "Dragon Ball",
+            tagline = "Anime series & movies in order",
+            description = "Goku's journey from kid martial artist to fighting gods — Dragon Ball, Z, Daima, Super, and key films.",
+            colorHex = 0xFFFF6D00,
+            emoji = "🐉",
+            tip = "Chronological tip: Watch Dragon Ball → Dragon Ball Z (or Kai) → Dragon Ball Daima (between Z & Super) → Battle of Gods / Resurrection 'F' → Dragon Ball Super → Broly → Super Hero. GT is an alternate timeline.",
+            entries = listOf(
+                e("db_orig","Dragon Ball",MediaType.CARTOON,1986,1,"153 episodes","Young Goku meets Bulma and hunts the Dragon Balls."),
+                e("db_z","Dragon Ball Z",MediaType.CARTOON,1989,2,"291 episodes (or Kai 167)","Saiyans, Frieza, Cell, and Majin Buu."),
+                e("db_daima","Dragon Ball Daima",MediaType.CARTOON,2024,3,"20 episodes","Set shortly after the Majin Buu saga."),
+                e("db_bog","Dragon Ball Z: Battle of Gods",MediaType.ANIMATION,2013,4,"85 min","Beerus, God of Destruction, arrives."),
+                e("db_rf","Dragon Ball Z: Resurrection 'F'",MediaType.ANIMATION,2015,5,"93 min","Frieza returns with Golden form."),
+                e("db_super","Dragon Ball Super",MediaType.CARTOON,2015,6,"131 episodes","Universe 6, Goku Black, Tournament of Power."),
+                e("db_broly","Dragon Ball Super: Broly",MediaType.ANIMATION,2018,7,"100 min","Canon Broly origin and Gogeta."),
+                e("db_superhero","Dragon Ball Super: Super Hero",MediaType.ANIMATION,2022,8,"100 min","Gohan & Piccolo vs the Red Ribbon Army."),
+                e("db_gt","Dragon Ball GT",MediaType.CARTOON,1996,9,"64 episodes","Alternate timeline sequel to DBZ.")
+            )
+        ),
+
+        // ---------------- STUDIO GHIBLI ----------------
+        Franchise(
+            id = "ghibli",
+            name = "Studio Ghibli",
+            tagline = "Essential animated films in release order",
+            description = "Hayao Miyazaki and Isao Takahata's masterpieces — standalone worlds best enjoyed in release order.",
+            colorHex = 0xFF2E7D32,
+            emoji = "🌿",
+            tip = "Watch order tip: Each film is standalone (except Whisper of the Heart → The Cat Returns). Release order lets you see Ghibli's artistry evolve.",
+            entries = listOf(
+                e("gh_nausicaa","Nausicaä of the Valley of the Wind",MediaType.ANIMATION,1984,1,"117 min","Pre-Ghibli Miyazaki sci-fi fantasy."),
+                e("gh_laputa","Castle in the Sky",MediaType.ANIMATION,1986,2,"125 min","First official Studio Ghibli film."),
+                e("gh_totoro","My Neighbor Totoro",MediaType.ANIMATION,1988,3,"86 min","Satsuki, Mei, and the forest spirit."),
+                e("gh_fireflies","Grave of the Fireflies",MediaType.ANIMATION,1988,4,"89 min","Takahata's heartbreaking WWII drama."),
+                e("gh_kiki","Kiki's Delivery Service",MediaType.ANIMATION,1989,5,"103 min","A young witch starts a flying courier business."),
+                e("gh_porco","Porco Rosso",MediaType.ANIMATION,1992,6,"94 min","An Italian WWI ace turned into a pig."),
+                e("gh_whisper","Whisper of the Heart",MediaType.ANIMATION,1995,7,"111 min","Shizuku discovers writing and Baron."),
+                e("gh_mononoke","Princess Mononoke",MediaType.ANIMATION,1997,8,"134 min","Humans vs forest gods in feudal Japan."),
+                e("gh_spirited","Spirited Away",MediaType.ANIMATION,2001,9,"125 min","Oscar winner — Chihiro in the spirit bathhouse."),
+                e("gh_cat","The Cat Returns",MediaType.ANIMATION,2002,10,"75 min","Spin-off featuring Baron from Whisper of the Heart."),
+                e("gh_howl","Howl's Moving Castle",MediaType.ANIMATION,2004,11,"119 min","Sophie, Calcifer, and wizard Howl."),
+                e("gh_ponyo","Ponyo",MediaType.ANIMATION,2008,12,"101 min","A goldfish princess wants to be human."),
+                e("gh_wind","The Wind Rises",MediaType.ANIMATION,2013,13,"126 min","Aircraft designer Jiro Horikoshi."),
+                e("gh_boyheron","The Boy and the Heron",MediaType.ANIMATION,2023,14,"124 min","Oscar winner — Miyazaki's grand return.")
+            )
+        ),
+
+        // ---------------- PERCY JACKSON ----------------
+        Franchise(
+            id = "percyjackson",
+            name = "Percy Jackson & Camp Half-Blood",
+            tagline = "Books, Disney+ series & films",
+            description = "Rick Riordan's Greek mythology saga — start with the original 5 books, then Heroes of Olympus.",
+            colorHex = 0xFF0288D1,
+            emoji = "🔱",
+            tip = "Chronological tip: Read Percy Jackson & the Olympians (books 1–5) first, then The Heroes of Olympus, then The Trials of Apollo. The Disney+ series adapts one book per season.",
+            entries = listOf(
+                e("pj_b1","The Lightning Thief",MediaType.BOOK,2005,1,"377 pages","Book 1 — Percy discovers he is Poseidon's son."),
+                e("pj_b2","The Sea of Monsters",MediaType.BOOK,2006,2,"279 pages","Book 2 — Quest for the Golden Fleece."),
+                e("pj_b3","The Titan's Curse",MediaType.BOOK,2007,3,"312 pages","Book 3 — Artemis and Annabeth are captured."),
+                e("pj_b4","The Battle of the Labyrinth",MediaType.BOOK,2008,4,"361 pages","Book 4 — Inside Daedalus' maze."),
+                e("pj_b5","The Last Olympian",MediaType.BOOK,2009,5,"381 pages","Book 5 — The Battle of Manhattan."),
+                e("pj_hoo1","The Lost Hero",MediaType.BOOK,2010,6,"557 pages","Heroes of Olympus Book 1 — Roman camp introduced."),
+                e("pj_hoo2","The Son of Neptune",MediaType.BOOK,2011,7,"521 pages","Heroes of Olympus Book 2 — Percy at Camp Jupiter."),
+                e("pj_series","Percy Jackson and the Olympians (Series)",MediaType.SERIES,2023,8,"Disney+ Series","Faithful TV adaptation of the original books."),
+                e("pj_f1","Percy Jackson & the Olympians: The Lightning Thief",MediaType.MOVIE,2010,9,"118 min","2010 film adaptation.")
+            )
+        ),
+
+        // ---------------- THE MATRIX ----------------
+        Franchise(
+            id = "matrix",
+            name = "The Matrix",
+            tagline = "Films & The Animatrix",
+            description = "Take the red pill — Neo's story across all four films plus the essential animated anthology.",
+            colorHex = 0xFF00C853,
+            emoji = "🕶️",
+            tip = "Chronological tip: Watch The Animatrix between The Matrix (1999) and Reloaded — 'Final Flight of the Osiris' leads directly into Reloaded.",
+            entries = listOf(
+                e("mtx_1","The Matrix",MediaType.MOVIE,1999,1,"136 min","Thomas Anderson wakes up to the real world."),
+                e("mtx_anim","The Animatrix",MediaType.ANIMATION,2003,2,"100 min","9 animated shorts covering the machine war & Osiris."),
+                e("mtx_2","The Matrix Reloaded",MediaType.MOVIE,2003,3,"138 min","Zion prepares; Neo meets the Architect."),
+                e("mtx_3","The Matrix Revolutions",MediaType.MOVIE,2003,4,"129 min","The final stand against Smith and the machines."),
+                e("mtx_4","The Matrix Resurrections",MediaType.MOVIE,2021,5,"148 min","Neo returns to the Matrix decades later.")
+            )
+        ),
+
+        // ---------------- ALIEN & PREDATOR ----------------
+        Franchise(
+            id = "alien",
+            name = "Alien & Predator",
+            tagline = "Sci-fi horror saga in order",
+            description = "From Prometheus and Prey to Alien: Romulus — watch in release order or pure sci-fi timeline order.",
+            colorHex = 0xFF33691E,
+            emoji = "👾",
+            tip = "Chronological tip: Prometheus (2093) → Alien: Covenant (2104) → Alien (2122) → Alien: Romulus (2142) → Aliens (2179) → Alien 3 → Resurrection. Prey (1719) is the earliest Predator film.",
+            entries = listOf(
+                e("al_prey","Prey",MediaType.MOVIE,2022,1,"100 min","1719 — Comanche warrior Naru faces a Predator."),
+                e("al_pred1","Predator",MediaType.MOVIE,1987,2,"107 min","1987 — Dutch's team hunted in the jungle."),
+                e("al_prom","Prometheus",MediaType.MOVIE,2012,3,"124 min","2093 — The Engineers and the black goo."),
+                e("al_cov","Alien: Covenant",MediaType.MOVIE,2017,4,"122 min","2104 — David's experiments on Planet 4."),
+                e("al_1","Alien",MediaType.MOVIE,1979,5,"117 min","2122 — The Nostromo answers a distress call."),
+                e("al_romulus","Alien: Romulus",MediaType.MOVIE,2024,6,"119 min","2142 — Set directly between Alien and Aliens."),
+                e("al_2","Aliens",MediaType.MOVIE,1986,7,"137 min","2179 — Ripley returns to LV-426 with Colonial Marines."),
+                e("al_3","Alien 3",MediaType.MOVIE,1992,8,"114 min","2179 — Prison planet Fiorina 161."),
+                e("al_4","Alien Resurrection",MediaType.MOVIE,1997,9,"109 min","2381 — Ripley cloned 200 years later.")
+            )
+        ),
+
+        // ---------------- MISSION: IMPOSSIBLE ----------------
+        Franchise(
+            id = "missionimpossible",
+            name = "Mission: Impossible",
+            tagline = "All 8 Ethan Hunt films",
+            description = "From the 1996 spy thriller to The Final Reckoning — every IMF mission in order.",
+            colorHex = 0xFFD84315,
+            emoji = "💣",
+            tip = "Chronological tip: Release order IS chronological order. Rogue Nation → Fallout → Dead Reckoning → The Final Reckoning form a tightly linked multi-film arc.",
+            entries = listOf(
+                e("mi_1","Mission: Impossible",MediaType.MOVIE,1996,1,"110 min","Ethan Hunt is framed for a mole hunt."),
+                e("mi_2","Mission: Impossible 2",MediaType.MOVIE,2000,2,"123 min","Chimera virus in Sydney."),
+                e("mi_3","Mission: Impossible III",MediaType.MOVIE,2006,3,"126 min","Owen Davian and the Rabbit's Foot."),
+                e("mi_4","Mission: Impossible – Ghost Protocol",MediaType.MOVIE,2011,4,"132 min","Burj Khalifa climb; IMF disavowed."),
+                e("mi_5","Mission: Impossible – Rogue Nation",MediaType.MOVIE,2015,5,"131 min","The Syndicate and Ilsa Faust."),
+                e("mi_6","Mission: Impossible – Fallout",MediaType.MOVIE,2018,6,"147 min","Solomon Lane and the Apostles."),
+                e("mi_7","Mission: Impossible – Dead Reckoning Part One",MediaType.MOVIE,2023,7,"163 min","The Entity AI and the cruciform key."),
+                e("mi_8","Mission: Impossible – The Final Reckoning",MediaType.MOVIE,2025,8,"169 min","Ethan's final mission against the Entity.")
+            )
+        ),
+
+        // ---------------- INDIANA JONES ----------------
+        Franchise(
+            id = "indianajones",
+            name = "Indiana Jones",
+            tagline = "All 5 adventure films",
+            description = "Archaeology, Nazis, and ancient relics — note that Temple of Doom is actually a prequel to Raiders!",
+            colorHex = 0xFF8D6E63,
+            emoji = "🤠",
+            tip = "Chronological tip: Temple of Doom (1935) happens ONE YEAR BEFORE Raiders of the Lost Ark (1936). The rest follow in release order.",
+            entries = listOf(
+                e("ij_2","Indiana Jones and the Temple of Doom",MediaType.MOVIE,1984,1,"118 min","1935 — Chronologically FIRST; Sankara Stones in India."),
+                e("ij_1","Raiders of the Lost Ark",MediaType.MOVIE,1981,2,"115 min","1936 — The Ark of the Covenant."),
+                e("ij_3","Indiana Jones and the Last Crusade",MediaType.MOVIE,1989,3,"127 min","1938 — Indy & Henry Jones Sr. hunt the Holy Grail."),
+                e("ij_4","Indiana Jones and the Kingdom of the Crystal Skull",MediaType.MOVIE,2008,4,"122 min","1957 — Cold War & Akator."),
+                e("ij_5","Indiana Jones and the Dial of Destiny",MediaType.MOVIE,2023,5,"154 min","1969 — Archimedes' Antikythera dial.")
+            )
+        ),
+
+        // ---------------- ATTACK ON TITAN ----------------
+        Franchise(
+            id = "aot",
+            name = "Attack on Titan",
+            tagline = "Complete anime & OVA watch order",
+            description = "Humanity behind the Walls — every season, OVA, and final special in the exact order to watch.",
+            colorHex = 0xFF5D4037,
+            emoji = "⚔️",
+            tip = "Watch order tip: Watch 'No Regrets' (Levi's backstory) after Season 1, and 'Lost Girls' after Season 2 for zero spoilers.",
+            entries = listOf(
+                e("aot_s1","Attack on Titan — Season 1",MediaType.CARTOON,2013,1,"25 episodes","Fall of Shiganshina; Eren joins the Survey Corps."),
+                e("aot_ova_levi","Attack on Titan: No Regrets (OVA)",MediaType.ANIMATION,2014,2,"2 episodes","Captain Levi's underground origin."),
+                e("aot_s2","Attack on Titan — Season 2",MediaType.CARTOON,2017,3,"12 episodes","Titans inside Wall Rose; identity reveals."),
+                e("aot_s3p1","Attack on Titan — Season 3 Part 1",MediaType.CARTOON,2018,4,"12 episodes","Royal government conspiracy; Kenny."),
+                e("aot_s3p2","Attack on Titan — Season 3 Part 2",MediaType.CARTOON,2019,5,"10 episodes","Return to Shiganshina and the basement truth."),
+                e("aot_s4p1","Attack on Titan — The Final Season Part 1",MediaType.CARTOON,2020,6,"16 episodes","Marley arc; 4-year time skip."),
+                e("aot_s4p2","Attack on Titan — The Final Season Part 2",MediaType.CARTOON,2022,7,"12 episodes","The Rumbling begins."),
+                e("aot_s4p3","Attack on Titan — The Final Chapters",MediaType.ANIMATION,2023,8,"2 specials (145 min)","The epic conclusion to Eren's story.")
+            )
+        ),
+
+        // ---------------- THE BOYS ----------------
+        Franchise(
+            id = "theboys",
+            name = "The Boys",
+            tagline = "Series, Gen V, Diabolical & comics",
+            description = "Vought's corrupt superheroes — how The Boys, Gen V, and Diabolical interlock.",
+            colorHex = 0xFFB71C1C,
+            emoji = "⚡",
+            tip = "Chronological tip: Watch Gen V Season 1 right between The Boys Season 3 and Season 4 — its finale ties directly into Season 4!",
+            entries = listOf(
+                e("boys_comic","The Boys (Comic Series)",MediaType.COMIC,2006,1,"72 issues (2006–12)","Garth Ennis' original comic."),
+                e("boys_s1","The Boys — Season 1",MediaType.SERIES,2019,2,"8 episodes","Hughie joins Butcher against The Seven."),
+                e("boys_s2","The Boys — Season 2",MediaType.SERIES,2020,3,"8 episodes","Stormfront joins Vought."),
+                e("boys_diab","The Boys Presents: Diabolical",MediaType.ANIMATION,2022,4,"8 animated shorts","Episodes 6–8 are canon (Homelander origin)."),
+                e("boys_s3","The Boys — Season 3",MediaType.SERIES,2022,5,"8 episodes","Soldier Boy and Temp V."),
+                e("boys_genv","Gen V — Season 1",MediaType.SERIES,2023,6,"8 episodes","Godolkin University — watch before Season 4!"),
+                e("boys_s4","The Boys — Season 4",MediaType.SERIES,2024,7,"8 episodes","Homelander consolidates power.")
+            )
+        ),
+
+        // ---------------- GAME OF THRONES ----------------
+        Franchise(
+            id = "got",
+            name = "Game of Thrones / Westeros",
+            tagline = "Books & HBO series in timeline order",
+            description = "George R.R. Martin's Westeros — House of the Dragon, A Song of Ice and Fire novels, and Game of Thrones.",
+            colorHex = 0xFF37474F,
+            emoji = "👑",
+            tip = "Chronological tip: House of the Dragon is set ~172 years before Game of Thrones. Read the 5 main novels in publication order (A Game of Thrones → A Dance with Dragons).",
+            entries = listOf(
+                e("got_fireblood","Fire & Blood",MediaType.BOOK,2018,1,"736 pages","Targaryen history — source for House of the Dragon."),
+                e("got_hotd","House of the Dragon",MediaType.SERIES,2022,2,"2 seasons so far","The Dance of the Dragons (~172 years before GoT)."),
+                e("got_b1","A Game of Thrones",MediaType.BOOK,1996,3,"694 pages","Book 1 — Ned Stark goes to King's Landing."),
+                e("got_b2","A Clash of Kings",MediaType.BOOK,1998,4,"768 pages","Book 2 — War of the Five Kings."),
+                e("got_b3","A Storm of Swords",MediaType.BOOK,2000,5,"973 pages","Book 3 — The Red Wedding & the Wall."),
+                e("got_b4","A Feast for Crows",MediaType.BOOK,2005,6,"753 pages","Book 4 — King's Landing, Dorne & Iron Islands."),
+                e("got_b5","A Dance with Dragons",MediaType.BOOK,2011,7,"1056 pages","Book 5 — The North & Essos."),
+                e("got_tv","Game of Thrones (HBO Series)",MediaType.SERIES,2011,8,"8 seasons (73 eps)","The full television adaptation.")
+            )
+        ),
+
+        // ---------------- INVINCIBLE ----------------
+        Franchise(
+            id = "invincible",
+            name = "Invincible",
+            tagline = "Comics, animated series & specials",
+            description = "Mark Grayson inherits his father Omni-Man's powers — comics and Prime Video series in order.",
+            colorHex = 0xFFFBC02D,
+            emoji = "💛",
+            tip = "Watch order tip: Watch the Atom Eve special right between Season 1 and Season 2!",
+            entries = listOf(
+                e("inv_comic","Invincible (Comic Series)",MediaType.COMIC,2003,1,"144 issues (2003–18)","Robert Kirkman's complete superhero comic."),
+                e("inv_s1","Invincible — Season 1",MediaType.ANIMATION,2021,2,"8 episodes","Mark gets his powers; Omni-Man's secret."),
+                e("inv_eve","Invincible: Atom Eve (Special)",MediaType.ANIMATION,2023,3,"54 min","Prequel special — watch between S1 & S2."),
+                e("inv_s2","Invincible — Season 2",MediaType.ANIMATION,2023,4,"8 episodes","Angstrom Levy & the Viltrum Empire."),
+                e("inv_s3","Invincible — Season 3",MediaType.ANIMATION,2025,5,"8 episodes","Blue suit era; Conquest arrives.")
             )
         )
     )

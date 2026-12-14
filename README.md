@@ -3,31 +3,13 @@
 **AllOrder** is an Android app that shows the correct viewing/reading order
 for movies, books, comics, animations and cartoons across different franchises.
 
-## Franchises (v0.2 — 21 franchises / 300+ titles)
+## Franchises (v0.3 — 34 franchises / 391 titles)
 
-- Marvel Cinematic Universe (36 films)
-- Star Wars (films, series & cartoons)
-- Harry Potter & Wizarding World (books + films + Fantastic Beasts)
-- The Lord of the Rings / The Hobbit (books + films)
-- DC Universe (films + animated series)
-- Avatar: The Last Airbender + The Legend of Korra
-- Jurassic Park / Jurassic World
-- Marvel Animated Universe (X-Men TAS, Spider-Verse…)
-- Transformers (films, 1986 movie, G1, Prime)
-- Pokémon (anime arcs + movies)
-- X-Men (films + animated series)
-- The Chronicles of Narnia (books)
-- Dune (books + films)
-- James Bond — all 25 films
-- Fast & Furious (incl. Hobbs & Shaw)
-- John Wick (films + The Continental + Ballerina)
-- The Hunger Games (books + films + prequels)
-- Naruto → Shippuden → Boruto (+ movies)
-- One Piece (anime sagas + films)
-- Batman live-action eras (1966 → The Batman)
-- Spider-Man — all eras (Raimi, Webb, MCU, Spider-Verse)
-- The Witcher (books, Netflix series, games)
-- Godzilla & King Kong (MonsterVerse + classics)
+- **Superheroes:** Marvel Cinematic Universe (36), DC Universe, Marvel Animated Universe, X-Men, Batman (Live-Action), Spider-Man (All Eras), The Boys, Invincible
+- **Sci-Fi & Fantasy:** Star Wars, Jurassic Park / World, Transformers, The Matrix, Alien & Predator, Godzilla & King Kong (Monsterverse)
+- **Anime & Cartoons:** Avatar & Korra, Pokémon, Naruto → Boruto, One Piece, Dragon Ball, Studio Ghibli, Attack on Titan
+- **Books & Sagas:** Harry Potter & Wizarding World, The Lord of the Rings / The Hobbit, Chronicles of Narnia, Dune, The Hunger Games, The Witcher, Percy Jackson, Game of Thrones / Westeros
+- **Action:** James Bond (all 25), Fast & Furious, John Wick, Mission: Impossible (all 8), Indiana Jones (all 5)
 
 ## Features
 
@@ -53,6 +35,4 @@ privately; future updates must use the same key).
 ## Versions
 
 - **v0.1** — initial release: 12 franchises, 165 titles, live covers
-- **v0.2** — 21 franchises, 300+ titles (added Dune, Bond, Fast & Furious,
-  John Wick, Hunger Games, Naruto, One Piece, Batman eras, Spider-Man eras,
-  Witcher, Godzilla/Kong)
+- **v0.3** — Fixed real poster loading (Wikipedia `pilicense=any` + Wikimedia `User-Agent`), redesigned UI (poster-backed franchise cards, category filters, hero headers, in-franchise media filters, entry detail bottom sheet, scrollable search chips), and added 11 new franchises (34 total / 391 titles)

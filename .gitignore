@@ -26,3 +26,5 @@ allorder-*.png
 *.iml
 .DS_Store
 Thumbs.db
+
+.kotlin/

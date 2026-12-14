@@ -48,7 +48,7 @@ data class Franchise(
 ) {
     val category: FranchiseCategory
         get() = when (id) {
-            "mcu", "dc", "animated_mcu", "xmen", "batman_live", "spiderman_all", "theboys", "invincible" ->
+            "marvel", "dc", "animated_mcu", "xmen", "batman_live", "spiderman_all", "theboys", "invincible" ->
                 FranchiseCategory.SUPERHERO
             "avatar", "pokemon", "naruto", "onepiece", "dragonball", "ghibli", "aot",
             "toystory", "shrek", "httyd", "demonslayer", "jjk", "bleach" ->
@@ -64,7 +64,10 @@ data class Franchise(
         }
 
     val heroEntry: Entry?
-        get() = entries.firstOrNull { it.type == MediaType.MOVIE } ?: entries.firstOrNull()
+        get() = when (id) {
+            "marvel" -> entries.firstOrNull { it.id == "mcu_im1" }
+            else -> null
+        } ?: entries.firstOrNull { it.type == MediaType.MOVIE } ?: entries.firstOrNull()
 }
 
 object FranchiseData {
@@ -79,16 +82,109 @@ object FranchiseData {
 
     val franchises: List<Franchise> = listOf(
 
-        // ---------------- MARVEL CINEMATIC UNIVERSE ----------------
+        // ---------------- MARVEL ----------------
         Franchise(
-            id = "mcu",
-            name = "Marvel Cinematic Universe",
-            tagline = "Movies, series, specials & one-shots",
-            description = "The Infinity Saga, Multiverse Saga and beyond. Watch in release order for surprises, or in chronological story order.",
+            id = "marvel",
+            name = "Marvel",
+            tagline = "1939–2026 — comics, MCU, films, TV, animation & games",
+            description = "The complete Marvel master catalogue from Timely Comics (1939) and the Marvel Age through classic films, animated universes, the MCU, novels, manga, audio dramas and video games.",
             colorHex = 0xFFED1D24,
             emoji = "🦸",
-            tip = "Chronological tip: Captain America: The First Avenger is set in the 1940s, Captain Marvel in 1995 — everything else follows mostly in release order.",
+            tip = "Order tip: Switch to Release Order to explore Marvel from 1939 to 2026, or Chronological Order to follow eras and the MCU timeline (Captain America: The First Avenger in the 1940s, Captain Marvel in 1995, then the Infinity & Multiverse Sagas).",
             entries = listOf(
+                // Timely & Atlas Eras (1939-1959)
+                e("marvel_timely_comics","Timely Comics Era (1939–1949)",MediaType.COMIC,1939,0.01,"1939–1949","Marvel Comics #1 (Human Torch, Namor), Captain America Comics #1 (1941), All-Winners Squad.","Timely Era"),
+                e("marvel_cap44","Captain America (1944 Serial)",MediaType.SERIES,1944,0.02,"15 chapters","Republic Pictures theatrical serial — first live-action Marvel screen adaptation.","Timely Era"),
+                e("marvel_atlas_comics","Atlas Comics Era (1950–1959)",MediaType.COMIC,1950,0.03,"1950–1959","Monster, sci-fi, horror, war & romance anthologies: Journey into Mystery, Strange Tales, Tales to Astonish, Tales of Suspense.","Atlas Era"),
+
+                // 1960s: The Marvel Age
+                e("marvel_60s_comics","The Marvel Age of Comics (1961–1969)",MediaType.COMIC,1961,0.04,"1961–1969","Fantastic Four #1, Amazing Fantasy #15 (Spider-Man), Hulk, Thor, Iron Man, Avengers, X-Men, Daredevil, Doctor Strange, Black Panther.","1960s"),
+                e("marvel_superheroes66","The Marvel Super Heroes (1966)",MediaType.CARTOON,1966,0.05,"65 episodes","Limited-animation anthology starring Captain America, Hulk, Iron Man, Thor and Namor.","1960s"),
+                e("marvel_ff67","Fantastic Four (1967 Series)",MediaType.CARTOON,1967,0.06,"20 episodes","Hanna-Barbera animated adaptation of the Lee & Kirby run.","1960s"),
+                e("marvel_spidey67","Spider-Man (1967 Series)",MediaType.CARTOON,1967,0.07,"52 episodes","Classic Grantray-Lawrence / Bakshi animated series with the iconic theme song.","1960s"),
+
+                // 1970s: The Bronze Age
+                e("marvel_70s_comics","Bronze Age Comics (1970–1979)",MediaType.COMIC,1970,0.08,"1970–1979","Conan, Tomb of Dracula, Ghost Rider, Luke Cage, Iron Fist, Punisher, Giant-Size X-Men #1, Ms. Marvel, Moon Knight, Spider-Woman.","1970s"),
+                e("marvel_manga","Marvel Manga (1970–2020s)",MediaType.COMIC,1970,0.09,"Manga runs","Spider-Man: The Manga (Ikegami), Mangaverse, Spider-Man: Fake Red, Deadpool: Samurai, Secret Reverse.","Manga"),
+                e("marvel_spidey77","The Amazing Spider-Man (1977 TV Series)",MediaType.SERIES,1977,0.10,"13 episodes","Nicholas Hammond as Peter Parker in CBS's live-action series.","1970s"),
+                e("marvel_hulk77","The Incredible Hulk (1977–1982 TV Series)",MediaType.SERIES,1977,0.11,"5 seasons + TV films","Bill Bixby and Lou Ferrigno — iconic live-action drama and reunion TV movies.","1970s"),
+                e("marvel_drstrange78","Dr. Strange (1978 TV Film)",MediaType.MOVIE,1978,0.12,"93 min","Peter Hooten as Stephen Strange in CBS's live-action pilot film.","1970s"),
+                e("marvel_supaidaman","Supaidāman / Japanese Spider-Man (1978)",MediaType.SERIES,1978,0.13,"41 episodes","Toei tokusatsu series featuring giant mech Leopardon.","1970s"),
+                e("marvel_ff78","The New Fantastic Four (1978)",MediaType.CARTOON,1978,0.14,"13 episodes","DePatie-Freleng animated series introducing H.E.R.B.I.E.","1970s"),
+                e("marvel_novels","Marvel Prose Novels & Tie-In Books",MediaType.BOOK,1978,0.15,"1978–present","Pocket Books, Byron Preiss, Titan, Aconyte and MCU tie-in novels across Spider-Man, X-Men and Avengers.","Novels"),
+                e("marvel_cap79","Captain America & Death Too Soon (1979)",MediaType.MOVIE,1979,0.16,"2 TV films","Reb Brown stars as Steve Rogers in two 1979 CBS television films.","1970s"),
+                e("marvel_spiderwoman79","Spider-Woman (1979 Series)",MediaType.CARTOON,1979,0.17,"16 episodes","Jessica Drew's solo animated series.","1970s"),
+
+                // 1980s
+                e("marvel_80s_comics","1980s Comics & Events (1980–1989)",MediaType.COMIC,1980,0.18,"1980–1989","Dark Phoenix Saga, Days of Future Past, Miller's Daredevil, Secret Wars (1984), Kraven's Last Hunt, Simonson's Thor, Venom's debut.","1980s"),
+                e("marvel_dracula80","Dracula: Sovereign of the Damned & Frankenstein",MediaType.ANIMATION,1980,0.19,"2 anime specials","Toei anime TV specials adapting Marvel's 1970s horror comics.","1980s"),
+                e("marvel_spidey81","Spider-Man (1981) & Amazing Friends",MediaType.CARTOON,1981,0.20,"50 episodes total","Solo Spider-Man series and team-up with Iceman and Firestar.","1980s"),
+                e("marvel_hulk82","The Incredible Hulk (1982 Series)",MediaType.CARTOON,1982,0.21,"13 episodes","Faithful comic-style animated series narrated by Stan Lee.","1980s"),
+                e("marvel_games_retro","Classic & 1990s Marvel Games (1982–1999)",MediaType.GAME,1982,0.22,"Arcade & console","Spider-Man (Atari 2600), X-Men Arcade (1992), Maximum Carnage, X-Men: Children of the Atom, Marvel vs. Capcom (1998).","Games"),
+                e("marvel_howard86","Howard the Duck (1986)",MediaType.MOVIE,1986,0.23,"110 min","First major theatrical Marvel feature film, produced by Lucasfilm.","1980s"),
+                e("marvel_pryde89","X-Men: Pryde of the X-Men (1989)",MediaType.ANIMATION,1989,0.24,"23 min pilot","Animated pilot that inspired the classic 1992 Konami arcade beat-'em-up.","1980s"),
+                e("marvel_punisher89","The Punisher (1989)",MediaType.MOVIE,1989,0.25,"89 min","Dolph Lundgren as Frank Castle.","1980s"),
+
+                // 1990s
+                e("marvel_90s_comics","1990s Comics & Events (1990–1999)",MediaType.COMIC,1990,0.26,"1990–1999","Infinity Gauntlet, X-Men #1 (1991), Age of Apocalypse, Clone Saga, Marvel 2099, Deadpool, Thunderbolts, Marvels, Marvel Knights.","1990s"),
+                e("marvel_cap90","Captain America (1990)",MediaType.MOVIE,1990,0.27,"97 min","Matt Salinger as Steve Rogers vs. Red Skull.","1990s"),
+                e("marvel_xmen92","X-Men: The Animated Series (1992–1997)",MediaType.CARTOON,1992,0.28,"76 episodes","Cornerstone of the 1990s Marvel Animated Universe.","1990s"),
+                e("marvel_ff94_unreleased","The Fantastic Four (1994 Roger Corman)",MediaType.MOVIE,1994,0.29,"90 min","Famously unreleased low-budget cult adaptation.","1990s"),
+                e("marvel_spidey94","Spider-Man: The Animated Series (1994–1998)",MediaType.CARTOON,1994,0.30,"65 episodes","Fox Kids classic with Secret Wars and X-Men crossovers.","1990s"),
+                e("marvel_actionhour94","The Marvel Action Hour: Iron Man & Fantastic Four",MediaType.CARTOON,1994,0.31,"2 seasons each","1990s animated block pairing Iron Man and Fantastic Four.","1990s"),
+                e("marvel_hulk96","The Incredible Hulk (1996) & Silver Surfer (1998)",MediaType.CARTOON,1996,0.32,"34 episodes total","Late-1990s animated series for Hulk and Jack Kirby-styled Silver Surfer.","1990s"),
+                e("marvel_genx96","Generation X (1996) & Nick Fury (1998)",MediaType.MOVIE,1996,0.33,"2 TV films","Fox mutant TV pilot and David Hasselhoff as Nick Fury.","1990s"),
+                e("marvel_blade98","Blade Trilogy (1998–2004)",MediaType.MOVIE,1998,0.34,"3 films","Wesley Snipes as the Daywalker — launched the modern Marvel theatrical era.","1990s"),
+                e("marvel_spideyunl99","Spider-Man Unlimited & Avengers: United They Stand",MediaType.CARTOON,1999,0.35,"26 episodes total","1999 Fox Kids animated series set on Counter-Earth and with West Coast Avengers.","1990s"),
+
+                // 2000s: Pre-MCU Films, Ultimate Comics & Animation
+                e("marvel_2000s_comics","2000s Comics & Ultimate Universe (2000–2009)",MediaType.COMIC,2000,0.36,"2000–2009","Ultimate Spider-Man, The Ultimates, New X-Men, Civil War, House of M, Planet Hulk, Annihilation, Secret Invasion, Dark Reign.","2000s"),
+                e("marvel_xmen_fox","X-Men Film Series (Fox, 2000–2020)",MediaType.MOVIE,2000,0.37,"13 films","X-Men (2000) through Days of Future Past, Logan, Deadpool 1–2, Dark Phoenix and The New Mutants.","2000s"),
+                e("marvel_xmen_evo","X-Men: Evolution (2000–2003)",MediaType.CARTOON,2000,0.38,"52 episodes","Teen high-school reimagining of the X-Men.","2000s"),
+                e("marvel_games_2000s","2000s Marvel Games (2000–2009)",MediaType.GAME,2000,0.39,"Console classics","Marvel vs. Capcom 2, Spider-Man 2 (2004), Ultimate Spider-Man, Hulk: Ultimate Destruction, X-Men Legends 1–2, Ultimate Alliance 1–2.","Games"),
+                e("marvel_raimi_sm","Spider-Man Trilogy (Sam Raimi, 2002–2007)",MediaType.MOVIE,2002,0.40,"3 films","Tobey Maguire as Peter Parker — Spider-Man 1, 2 and 3.","2000s"),
+                e("marvel_dd_elektra","Daredevil (2003) & Elektra (2005)",MediaType.MOVIE,2003,0.41,"2 films","Ben Affleck as Matt Murdock and Jennifer Garner as Elektra.","2000s"),
+                e("marvel_hulk03","Hulk (2003)",MediaType.MOVIE,2003,0.42,"138 min","Ang Lee's comic-panel take starring Eric Bana.","2000s"),
+                e("marvel_spidey_mtv","Spider-Man: The New Animated Series (2003)",MediaType.CARTOON,2003,0.43,"13 episodes","Cel-shaded MTV CGI series.","2000s"),
+                e("marvel_punisher04","The Punisher (2004) & Punisher: War Zone (2008)",MediaType.MOVIE,2004,0.44,"2 films","Thomas Jane and Ray Stevenson portray Frank Castle.","2000s"),
+                e("marvel_ff05","Fantastic Four (2005) & Rise of the Silver Surfer",MediaType.MOVIE,2005,0.45,"2 films","Tim Story's Fox films starring Ioan Gruffudd, Jessica Alba, Chris Evans and Michael Chiklis.","2000s"),
+                e("marvel_blade_tv","Blade: The Series (2006)",MediaType.SERIES,2006,0.46,"12 episodes","Sticky Fingaz continues the Blade film continuity on Spike TV.","2000s"),
+                e("marvel_anim_features","Marvel Animated Features (2006–2011)",MediaType.ANIMATION,2006,0.47,"8 DTV films","Ultimate Avengers 1–2, Invincible Iron Man, Doctor Strange, Next Avengers, Hulk Vs, Planet Hulk, Thor: Tales of Asgard.","2000s"),
+                e("marvel_ff_wgh","Fantastic Four: World's Greatest Heroes (2006)",MediaType.CARTOON,2006,0.48,"26 episodes","Anime-influenced Fantastic Four animated series.","2000s"),
+                e("marvel_ghostrider","Ghost Rider (2007) & Spirit of Vengeance (2011)",MediaType.MOVIE,2007,0.49,"2 films","Nicolas Cage as Johnny Blaze.","2000s"),
+                e("marvel_spectacular_sm","The Spectacular Spider-Man (2008–2009)",MediaType.CARTOON,2008,0.50,"26 episodes","Widely acclaimed Greg Weisman animated Spider-Man series.","2000s"),
+                e("marvel_wolv_xmen","Wolverine and the X-Men & Iron Man: Armored Adventures",MediaType.CARTOON,2009,0.51,"78 episodes total","2009 Nicktoons animated hits.","2000s"),
+                e("marvel_shs","The Super Hero Squad Show (2009–2011)",MediaType.CARTOON,2009,0.52,"52 episodes","All-ages superhero comedy series.","2000s"),
+
+                // 2010s Comics, Non-MCU Films, Marvel TV & Animation
+                e("marvel_2010s_comics","2010s Comics & Events (2010–2019)",MediaType.COMIC,2010,0.53,"2010–2019","Miles Morales, Ms. Marvel, Jane Foster Thor, Hickman's Avengers & Secret Wars (2015), Immortal Hulk, House of X / Powers of X.","2010s"),
+                e("marvel_emh","The Avengers: Earth's Mightiest Heroes (2010–2012)",MediaType.CARTOON,2010,0.54,"52 episodes","Fan-favorite classic Avengers animated series.","2010s"),
+                e("marvel_anime_madhouse","Marvel Anime (Madhouse, 2010–2011) & Disk Wars",MediaType.ANIMATION,2010,0.55,"Anime series","Iron Man, Wolverine, X-Men and Blade anime series, plus Disk Wars: The Avengers and Future Avengers.","Anime"),
+                e("marvel_games_2010s","2010s Marvel Games (2010–2019)",MediaType.GAME,2010,0.56,"Console & mobile","Spider-Man: Shattered Dimensions, Marvel vs. Capcom 3, LEGO Marvel Super Heroes 1–2, Contest of Champions, Future Fight, Ultimate Alliance 3.","Games"),
+                e("marvel_tasm","The Amazing Spider-Man 1 & 2 (2012–2014)",MediaType.MOVIE,2012,0.57,"2 films","Andrew Garfield as Peter Parker.","2010s"),
+                e("marvel_usm_aa","Ultimate Spider-Man, Avengers Assemble & Guardians",MediaType.CARTOON,2012,0.58,"Disney XD era","Shared 2012–2019 animated block including Hulk and the Agents of S.M.A.S.H.","2010s"),
+                e("marvel_aos","Agents of S.H.I.E.L.D. (2013–2020)",MediaType.SERIES,2013,0.59,"7 seasons (136 eps)","Phil Coulson leads a S.H.I.E.L.D. team across Marvel Television.","Marvel TV"),
+                e("marvel_bighero6","Big Hero 6 (2014) & Series",MediaType.ANIMATION,2014,0.60,"102 min + 3 seasons","Oscar-winning Disney animated adaptation of the Marvel team.","2010s"),
+                e("marvel_agentcarter","Agent Carter (2015–2016)",MediaType.SERIES,2015,1.5,"2 seasons (18 eps)","Peggy Carter works for the SSR in postwar 1946–1947.","Marvel TV"),
+                e("marvel_defenders_saga","The Defenders Saga (2015–2019)",MediaType.SERIES,2015,21.5,"6 series","Daredevil, Jessica Jones, Luke Cage, Iron Fist, The Defenders and The Punisher.","Marvel TV"),
+                e("marvel_ff2015","Fantastic Four (2015)",MediaType.MOVIE,2015,0.61,"100 min","Josh Trank's darker Fox reboot.","2010s"),
+                e("marvel_web_docs","Marvel Web Series & Documentaries",MediaType.SERIES,2015,0.62,"2015–present","WHIH Newsfront, TheDailyBugle.net, Marvel Studios: Assembled, Legends, Marvel's 616, Stan Lee (2023).","Docs & Web"),
+                e("marvel_legion_gifted","Legion (2017–2019) & The Gifted (2017–2019)",MediaType.SERIES,2017,0.63,"5 seasons total","Surreal FX drama Legion and Fox mutant series The Gifted.","2010s"),
+                e("marvel_inhumans_runaways","Inhumans, Runaways, Cloak & Dagger & Helstrom",MediaType.SERIES,2017,0.64,"4 series","Marvel Television ABC, Hulu and Freeform dramas (2017–2020).","Marvel TV"),
+                e("marvel_sm_2017","Marvel's Spider-Man (2017) & Marvel Rising",MediaType.CARTOON,2017,0.65,"3 seasons + specials","Horizon High Peter Parker and Ms. Marvel / Squirrel Girl specials.","2010s"),
+                e("marvel_ssu","Sony's Spider-Man Universe (2018–2024)",MediaType.MOVIE,2018,0.66,"6 films","Venom 1–3, Morbius, Madame Web and Kraven the Hunter.","Sony"),
+                e("marvel_spiderverse","Spider-Man: Into & Across the Spider-Verse",MediaType.ANIMATION,2018,0.67,"2 films (+ Beyond)","Miles Morales's Oscar-winning animated multiverse saga.","Sony"),
+                e("marvel_audio","Marvel Audio Dramas & Podcasts",MediaType.SERIES,2018,0.68,"Audio series","Wolverine: The Long Night & Lost Trail, Marvel's Wastelanders, Squirrel Girl: The Unbeatable Radio Show.","Audio"),
+                e("marvel_games_insomniac","Marvel's Spider-Man Trilogy (Insomniac)",MediaType.GAME,2018,0.69,"3 games (2018–2023)","Marvel's Spider-Man, Miles Morales and Spider-Man 2 (Earth-1048).","Games"),
+
+                // 2020s Comics, Animation & Modern Games
+                e("marvel_2020s_comics","2020s Comics & New Ultimate Universe (2020–2026)",MediaType.COMIC,2020,0.70,"2020–2026","Krakoa Era, King in Black, A.X.E.: Judgment Day, Blood Hunt, One World Under Doom, new Ultimate Universe (Earth-6160).","2020s"),
+                e("marvel_games_2020s","Modern Marvel Games (2020–2025)",MediaType.GAME,2020,0.71,"PC, console & mobile","Marvel's Avengers, Guardians of the Galaxy (2021), Midnight Suns, Marvel Snap, Marvel Rivals (2024), MvC Fighting Collection.","Games"),
+                e("marvel_modok_hitmonkey","M.O.D.O.K. (2021) & Hit-Monkey (2021–2024)",MediaType.CARTOON,2021,0.72,"Hulu animation","Adult animated comedies starring M.O.D.O.K. and Hit-Monkey.","2020s"),
+                e("marvel_spidey_friends","Spidey and His Amazing Friends & Moon Girl",MediaType.CARTOON,2021,0.73,"Disney animation","All-ages hits Spidey and His Amazing Friends and Moon Girl and Devil Dinosaur.","2020s"),
+                e("marvel_xmen97","X-Men '97 (2024–2026)",MediaType.ANIMATION,2024,0.74,"2 seasons","Acclaimed revival of the 1992 series; Season 2 slated for 2026.","2020s"),
+
+                // Marvel Cinematic Universe (MCU — Phases 1–6)
                 e("mcu_im1","Iron Man",MediaType.MOVIE,2008,10,"126 min","Tony Stark builds the first Iron Man armour.","Phase One"),
                 e("mcu_ih","The Incredible Hulk",MediaType.MOVIE,2008,13,"112 min","Bruce Banner is hunted while seeking a cure.","Phase One"),
                 e("mcu_im2","Iron Man 2",MediaType.MOVIE,2010,14,"124 min","Tony fights Whiplash and rival Stark rivals.","Phase One"),
@@ -142,6 +238,15 @@ object FranchiseData {
                 e("mcu_echo","Echo",MediaType.SERIES,2024,35.6,"5 episodes","Maya Lopez returns to Oklahoma.","Phase Five"),
                 e("mcu_agatha","Agatha All Along",MediaType.SERIES,2024,35.7,"9 episodes","Agatha's Witch's Road.","Phase Five"),
                 e("mcu_daredevil","Daredevil: Born Again",MediaType.SERIES,2025,35.8,"18 episodes","Matt Murdock vs. Wilson Fisk in New York.","Phase Five"),
+                e("marvel_friendly_sm","Your Friendly Neighborhood Spider-Man",MediaType.ANIMATION,2025,35.9,"Animated series","Alternate-timeline Peter Parker origin series.","2025"),
+                e("marvel_eyes_wakanda","Eyes of Wakanda",MediaType.ANIMATION,2025,0.75,"4 episodes","Wakandan warriors recovering vibranium artifacts across history.","Phase Five"),
+                e("marvel_ironheart","Ironheart",MediaType.SERIES,2025,38.5,"6 episodes","Riri Williams returns to Chicago after Wakanda Forever.","Phase Five"),
+                e("marvel_zombies","Marvel Zombies",MediaType.ANIMATION,2025,32.95,"4 episodes","TV-MA animated horror spin-off from What If...?.","2025"),
+                e("marvel_wonderman","Wonder Man",MediaType.SERIES,2026,44.2,"Upcoming / TBA","Simon Williams Hollywood satire (Marvel Spotlight).","Phase Six"),
+                e("marvel_dd_s2","Daredevil: Born Again — Season 2",MediaType.SERIES,2026,44.3,"Upcoming","Matt Murdock continues his fight against Mayor Fisk.","Phase Six"),
+                e("marvel_visionquest","VisionQuest",MediaType.SERIES,2026,44.4,"Upcoming / TBA","White Vision searches for his memory and humanity.","Phase Six"),
+                e("marvel_sm_bnd","Spider-Man: Brand New Day",MediaType.MOVIE,2026,44.5,"Upcoming","Fourth MCU Spider-Man film.","Phase Six"),
+                e("marvel_games_2026","Upcoming Marvel Games (2026+)",MediaType.GAME,2026,44.6,"Upcoming / TBA","Marvel's Wolverine (Insomniac), Marvel 1943: Rise of Hydra, Marvel's Blade, Iron Man (EA Motive).","Games"),
                 e("mcu_doomsday","Avengers: Doomsday",MediaType.MOVIE,2026,45,"Upcoming","Robert Downey Jr. returns as Doctor Doom.","Phase Six"),
                 e("mcu_secretwars","Avengers: Secret Wars",MediaType.MOVIE,2027,46,"Upcoming","The Multiverse Saga finale.","Phase Six")
             )

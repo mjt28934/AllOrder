@@ -3,11 +3,11 @@
 **AllOrder** is an Android app that shows the correct viewing/reading order
 for movies, books, comics, animations and cartoons across different franchises.
 
-## Franchises (v0.6 — 50 franchises / 821 titles)
+## Franchises (v0.7 — 50 franchises / 906 titles)
 
 Every franchise now lists its **full media catalog**: films, TV series, animated shows, books, comics, video games, TV specials and shorts.
 
-- **Superheroes:** Marvel Cinematic Universe (55), DC Universe, Marvel Animated Universe, X-Men, Batman (Live-Action), Spider-Man (All Eras), The Boys, Invincible
+- **Superheroes:** Marvel (140 — 1939–2026 master catalogue: comics, MCU, classic & Sony/Fox films, Marvel TV, animation, novels, manga, audio dramas & games), DC Universe, Marvel Animated Universe, X-Men, Batman (Live-Action), Spider-Man (All Eras), The Boys, Invincible
 - **Sci-Fi & Fantasy:** Star Wars (33), Jurassic Park / World, Transformers, The Matrix, Godzilla & King Kong (Monsterverse), Planet of the Apes, Back to the Future, Pirates of the Caribbean, Mad Max
 - **Anime & Animation:** Avatar & Korra, Pokémon, Naruto → Boruto, One Piece, Dragon Ball, Studio Ghibli, Attack on Titan, Toy Story, Shrek & Puss in Boots, How to Train Your Dragon, Demon Slayer, Jujutsu Kaisen, Bleach
 - **Books & Sagas:** Harry Potter & Wizarding World, The Lord of the Rings / The Hobbit, Chronicles of Narnia, Dune, The Hunger Games, The Witcher, Percy Jackson, Game of Thrones / Westeros, The Dark Tower, Brandon Sanderson's Cosmere
@@ -38,6 +38,7 @@ privately; future updates must use the same key).
 ## Versions
 
 - **v0.1** — initial release: 12 franchises, 165 titles, live covers
+- **v0.7** — Renamed MCU to **Marvel** and expanded it to a 140-title master catalogue (1939–2026) spanning Timely/Atlas/Marvel Age/Bronze Age/modern comics, classic and Fox/Sony films, MCU Phases 1–6, Marvel TV & Netflix Defenders, animated series, anime, manga, prose novels, audio dramas, web series, documentaries, and video games (906 total titles across 50 franchises)
 - **v0.6** — Every franchise expanded to its full media catalog: 821 titles across 50 franchises (added video games as a media type, plus comics, TV specials, shorts, novels, animated series and previously missing films/shows for all franchises)
 - **v0.5** — Expanded to 50 franchises / 495 titles (added Breaking Bad Universe, The Conjuring Universe, Pirates of the Caribbean, Planet of the Apes, Back to the Future, The Terminator, Mad Max, Toy Story, Shrek & Puss in Boots, How to Train Your Dragon, Demon Slayer, Jujutsu Kaisen, Bleach, The Walking Dead Universe, The Dark Tower, and Brandon Sanderson's Cosmere) + new Horror & Thriller category
 - **v0.4** — Editorial, human-crafted UI redesign: neutral obsidian & warm cinema amber palette (replacing the purple theme), unobstructed poster-first cards, clean typography without emoji clutter, hairline list rows, circular check toggles, and matching dark app icon

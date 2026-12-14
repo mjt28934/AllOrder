@@ -101,6 +101,7 @@ object CoverResolver {
             MediaType.ANIMATION -> "animated film"
             MediaType.CARTOON -> "TV series"
             MediaType.SERIES -> "TV series"
+            MediaType.GAME -> "video game"
         }
         val queries = mutableListOf(
             "$base $typeHint",

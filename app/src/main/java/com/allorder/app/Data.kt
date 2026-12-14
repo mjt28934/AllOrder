@@ -17,9 +17,10 @@ enum class OrderMode(val label: String) {
 enum class FranchiseCategory(val label: String, val emoji: String) {
     SUPERHERO("Superheroes", "🦸"),
     SCIFI_FANTASY("Sci-Fi & Fantasy", "🌌"),
-    ANIME_CARTOON("Anime & Cartoons", "🎌"),
-    ACTION("Action", "💥"),
-    BOOKS("Books & Sagas", "📚")
+    ANIME_CARTOON("Anime & Animation", "🎌"),
+    BOOKS("Books & Sagas", "📚"),
+    ACTION("Action & Crime", "💥"),
+    HORROR("Horror & Thriller", "🕯️")
 }
 
 data class Entry(
@@ -48,12 +49,16 @@ data class Franchise(
         get() = when (id) {
             "mcu", "dc", "animated_mcu", "xmen", "batman_live", "spiderman_all", "theboys", "invincible" ->
                 FranchiseCategory.SUPERHERO
-            "avatar", "pokemon", "naruto", "onepiece", "dragonball", "ghibli", "aot" ->
+            "avatar", "pokemon", "naruto", "onepiece", "dragonball", "ghibli", "aot",
+            "toystory", "shrek", "httyd", "demonslayer", "jjk", "bleach" ->
                 FranchiseCategory.ANIME_CARTOON
-            "bond", "fastfurious", "johnwick", "missionimpossible", "indianajones" ->
+            "bond", "fastfurious", "johnwick", "missionimpossible", "indianajones", "breakingbad" ->
                 FranchiseCategory.ACTION
-            "harrypotter", "lotr", "narnia", "dune", "hungergames", "witcher", "percyjackson", "got" ->
+            "harrypotter", "lotr", "narnia", "dune", "hungergames", "witcher", "percyjackson", "got",
+            "darktower", "cosmere" ->
                 FranchiseCategory.BOOKS
+            "alien", "conjuring", "terminator", "twd" ->
+                FranchiseCategory.HORROR
             else -> FranchiseCategory.SCIFI_FANTASY
         }
 
@@ -903,6 +908,318 @@ object FranchiseData {
                 e("inv_eve","Invincible: Atom Eve (Special)",MediaType.ANIMATION,2023,3,"54 min","Prequel special — watch between S1 & S2."),
                 e("inv_s2","Invincible — Season 2",MediaType.ANIMATION,2023,4,"8 episodes","Angstrom Levy & the Viltrum Empire."),
                 e("inv_s3","Invincible — Season 3",MediaType.ANIMATION,2025,5,"8 episodes","Blue suit era; Conquest arrives.")
+            )
+        ),
+
+        // ---------------- BREAKING BAD UNIVERSE ----------------
+        Franchise(
+            id = "breakingbad",
+            name = "Breaking Bad Universe",
+            tagline = "Better Call Saul, Breaking Bad & El Camino",
+            description = "Vince Gilligan's Albuquerque crime saga across two acclaimed series and the follow-up film.",
+            colorHex = 0xFF2E7D32,
+            emoji = "🧪",
+            tip = "First-time viewers should watch in release order (Breaking Bad, El Camino, Better Call Saul) because Better Call Saul's final episodes spoil Breaking Bad's ending.",
+            entries = listOf(
+                e("bb_bcs1","Better Call Saul — Seasons 1–5",MediaType.SERIES,2015,1,"50 episodes","2002–2004 — Jimmy McGill becomes Saul Goodman."),
+                e("bb_bcs6a","Better Call Saul — Season 6 (Eps 1–9)",MediaType.SERIES,2022,2,"9 episodes","2004 — The prequel timeline concludes before Breaking Bad."),
+                e("bb_s1","Breaking Bad — Season 1",MediaType.SERIES,2008,3,"7 episodes","2008 — Walter White and Jesse Pinkman start cooking."),
+                e("bb_s2","Breaking Bad — Season 2",MediaType.SERIES,2009,4,"13 episodes","2009 — Saul Goodman and Gus Fring enter the picture."),
+                e("bb_s3","Breaking Bad — Season 3",MediaType.SERIES,2010,5,"13 episodes","2009 — The superlab and the cartel."),
+                e("bb_s4","Breaking Bad — Season 4",MediaType.SERIES,2011,6,"13 episodes","2009 — Walt vs. Gus Fring."),
+                e("bb_s5","Breaking Bad — Season 5",MediaType.SERIES,2012,7,"16 episodes","2009–2010 — Heisenberg's empire and downfall."),
+                e("bb_elcamino","El Camino: A Breaking Bad Movie",MediaType.MOVIE,2019,8,"122 min","2010 — Picks up immediately after the Breaking Bad finale."),
+                e("bb_bcs6b","Better Call Saul — Season 6 (Eps 10–13)",MediaType.SERIES,2022,9,"4 episodes","2010 — Gene Takavic epilogue set after Breaking Bad.")
+            )
+        ),
+
+        // ---------------- THE CONJURING UNIVERSE ----------------
+        Franchise(
+            id = "conjuring",
+            name = "The Conjuring Universe",
+            tagline = "All supernatural horror films in timeline order",
+            description = "Ed and Lorraine Warren's case files, plus the Annabelle and The Nun prequels.",
+            colorHex = 0xFF4E342E,
+            emoji = "🕯️",
+            tip = "Chronological order spans 1952 to 1986, starting with The Nun in Romania and ending with The Conjuring: Last Rites.",
+            entries = listOf(
+                e("conj_nun1","The Nun",MediaType.MOVIE,2018,1,"96 min","1952 — Origin of Valak at Cârța Monastery in Romania."),
+                e("conj_ann2","Annabelle: Creation",MediaType.MOVIE,2017,2,"109 min","1955 — How the Annabelle doll became possessed."),
+                e("conj_nun2","The Nun II",MediaType.MOVIE,2023,3,"110 min","1956 — Sister Irene faces Valak again in France."),
+                e("conj_ann1","Annabelle",MediaType.MOVIE,2014,4,"99 min","1967 — Mia and John Form bring the doll home."),
+                e("conj_1","The Conjuring",MediaType.MOVIE,2013,5,"112 min","1971 — The Warrens investigate the Perron farmhouse."),
+                e("conj_ann3","Annabelle Comes Home",MediaType.MOVIE,2019,6,"106 min","1972 — One night inside the Warrens' artifact room."),
+                e("conj_llorona","The Curse of La Llorona",MediaType.MOVIE,2019,7,"93 min","1973 — Connected spin-off featuring Father Perez."),
+                e("conj_2","The Conjuring 2",MediaType.MOVIE,2016,8,"134 min","1977 — The Enfield poltergeist in London."),
+                e("conj_3","The Conjuring: The Devil Made Me Do It",MediaType.MOVIE,2021,9,"112 min","1981 — The trial of Arne Cheyenne Johnson."),
+                e("conj_4","The Conjuring: Last Rites",MediaType.MOVIE,2025,10,"135 min","1986 — The Warrens' final major case.")
+            )
+        ),
+
+        // ---------------- PIRATES OF THE CARIBBEAN ----------------
+        Franchise(
+            id = "pirates",
+            name = "Pirates of the Caribbean",
+            tagline = "All 5 Jack Sparrow adventures",
+            description = "Curse of the Black Pearl through Dead Men Tell No Tales — high-seas fantasy in order.",
+            colorHex = 0xFF6D4C41,
+            emoji = "🏴‍☠️",
+            tip = "Release order and chronological order match. The first three films form one continuous trilogy.",
+            entries = listOf(
+                e("potc_1","Pirates of the Caribbean: The Curse of the Black Pearl",MediaType.MOVIE,2003,1,"143 min","Jack Sparrow, Will Turner, and Captain Barbossa."),
+                e("potc_2","Pirates of the Caribbean: Dead Man's Chest",MediaType.MOVIE,2006,2,"151 min","Davy Jones, the Flying Dutchman, and the Kraken."),
+                e("potc_3","Pirates of the Caribbean: At World's End",MediaType.MOVIE,2007,3,"169 min","The Brethren Court stands against Beckett and Davy Jones."),
+                e("potc_4","Pirates of the Caribbean: On Stranger Tides",MediaType.MOVIE,2011,4,"136 min","Blackbeard and the Fountain of Youth."),
+                e("potc_5","Pirates of the Caribbean: Dead Men Tell No Tales",MediaType.MOVIE,2017,5,"129 min","Captain Salazar and the Trident of Poseidon.")
+            )
+        ),
+
+        // ---------------- PLANET OF THE APES ----------------
+        Franchise(
+            id = "planetoftheapes",
+            name = "Planet of the Apes",
+            tagline = "Modern Caesar saga & the 1968 classic",
+            description = "From Caesar's uprising to Kingdom of the Planet of the Apes, plus the original 1968 landmark.",
+            colorHex = 0xFF455A64,
+            emoji = "🦧",
+            tip = "Watch the modern reboot series (Rise, Dawn, War, Kingdom) straight through in order; the 1968 original is its own timeline set centuries later.",
+            entries = listOf(
+                e("apes_rise","Rise of the Planet of the Apes",MediaType.MOVIE,2011,1,"105 min","Caesar gains intelligence and sparks the ape revolution."),
+                e("apes_dawn","Dawn of the Planet of the Apes",MediaType.MOVIE,2014,2,"130 min","Ten years later — fragile peace between Caesar and human survivors."),
+                e("apes_war","War for the Planet of the Apes",MediaType.MOVIE,2017,3,"140 min","Caesar confronts the Colonel in the trilogy finale."),
+                e("apes_kingdom","Kingdom of the Planet of the Apes",MediaType.MOVIE,2024,4,"145 min","300 years after Caesar — Noa faces Proximus Caesar."),
+                e("apes_1968","Planet of the Apes (1968)",MediaType.MOVIE,1968,5,"112 min","Original classic — astronaut Taylor crash-lands in 3978.")
+            )
+        ),
+
+        // ---------------- BACK TO THE FUTURE ----------------
+        Franchise(
+            id = "backtothefuture",
+            name = "Back to the Future",
+            tagline = "The complete time-travel trilogy",
+            description = "Marty McFly and Doc Brown across 1985, 1955, 2015, and 1885 — one seamless story.",
+            colorHex = 0xFFEF6C00,
+            emoji = "⚡",
+            tip = "Always watch in release order (I, II, III) — each sequel picks up the exact second the previous film ends.",
+            entries = listOf(
+                e("bttf_1","Back to the Future",MediaType.MOVIE,1985,1,"116 min","Marty travels from 1985 to 1955 in Doc's DeLorean."),
+                e("bttf_2","Back to the Future Part II",MediaType.MOVIE,1989,2,"108 min","2015, alternate 1985, and back to 1955."),
+                e("bttf_3","Back to the Future Part III",MediaType.MOVIE,1990,3,"118 min","Marty heads to the Old West of 1885 to save Doc.")
+            )
+        ),
+
+        // ---------------- THE TERMINATOR ----------------
+        Franchise(
+            id = "terminator",
+            name = "The Terminator",
+            tagline = "Films & Terminator Zero anime",
+            description = "Skynet vs. the Resistance across branching timelines — from 1984 to Dark Fate and Terminator Zero.",
+            colorHex = 0xFF37474F,
+            emoji = "🤖",
+            tip = "T1 and T2 are the core story. Dark Fate is a direct sequel to T2 that ignores T3, Salvation, and Genisys.",
+            entries = listOf(
+                e("term_1","The Terminator",MediaType.MOVIE,1984,1,"107 min","1984 — A T-800 is sent back to kill Sarah Connor."),
+                e("term_2","Terminator 2: Judgment Day",MediaType.MOVIE,1991,2,"137 min","1995 — Reprogrammed T-800 protects young John Connor from the T-1000."),
+                e("term_zero","Terminator Zero",MediaType.ANIMATION,2024,3,"8 episodes","1997 Tokyo — Anime set on the eve of Judgment Day."),
+                e("term_3","Terminator 3: Rise of the Machines",MediaType.MOVIE,2003,4,"109 min","2004 — Alternate timeline where Judgment Day still arrives."),
+                e("term_4","Terminator Salvation",MediaType.MOVIE,2009,5,"115 min","2018 — Future war against Skynet."),
+                e("term_5","Terminator Genisys",MediaType.MOVIE,2015,6,"126 min","Fractured timeline reboot."),
+                e("term_6","Terminator: Dark Fate",MediaType.MOVIE,2019,7,"128 min","Direct sequel to T2 — Sarah Connor returns against the Rev-9.")
+            )
+        ),
+
+        // ---------------- MAD MAX ----------------
+        Franchise(
+            id = "madmax",
+            name = "Mad Max",
+            tagline = "George Miller's Wasteland saga",
+            description = "From the collapse of society in 1979 to Furiosa and Fury Road.",
+            colorHex = 0xFFD84315,
+            emoji = "🔥",
+            tip = "Furiosa: A Mad Max Saga is a direct prequel whose final scene leads straight into the opening of Mad Max: Fury Road.",
+            entries = listOf(
+                e("mm_1","Mad Max",MediaType.MOVIE,1979,1,"93 min","Max Rockatansky as an MFP interceptor officer before the apocalypse."),
+                e("mm_2","Mad Max 2: The Road Warrior",MediaType.MOVIE,1981,2,"96 min","Max helps a desert refinery defend its fuel."),
+                e("mm_3","Mad Max Beyond Thunderdome",MediaType.MOVIE,1985,3,"107 min","Bartertown, Aunty Entity, and the Thunderdome."),
+                e("mm_furiosa","Furiosa: A Mad Max Saga",MediaType.MOVIE,2024,4,"148 min","Prequel — Young Furiosa's 15-year odyssey against Dementus."),
+                e("mm_fury","Mad Max: Fury Road",MediaType.MOVIE,2015,5,"120 min","Max and Imperator Furiosa flee Immortan Joe across the Wasteland.")
+            )
+        ),
+
+        // ---------------- TOY STORY ----------------
+        Franchise(
+            id = "toystory",
+            name = "Toy Story",
+            tagline = "Pixar films & Lightyear in order",
+            description = "Woody, Buzz, and the gang from Andy's room to Bonnie's — plus the in-universe Buzz Lightyear film.",
+            colorHex = 0xFF1565C0,
+            emoji = "🚀",
+            tip = "Lightyear (2022) is the in-universe sci-fi movie that Andy saw in 1995 before asking for a Buzz Lightyear toy.",
+            entries = listOf(
+                e("ts_lightyear","Lightyear",MediaType.ANIMATION,2022,1,"105 min","In-universe 1995 movie that inspired the Buzz Lightyear toy."),
+                e("ts_1","Toy Story",MediaType.ANIMATION,1995,2,"81 min","Woody and Buzz Lightyear learn to work together."),
+                e("ts_2","Toy Story 2",MediaType.ANIMATION,1999,3,"92 min","Woody is stolen by a toy collector; Jessie and Bullseye join."),
+                e("ts_3","Toy Story 3",MediaType.ANIMATION,2010,4,"103 min","Andy heads to college; escape from Sunnyside Daycare."),
+                e("ts_4","Toy Story 4",MediaType.ANIMATION,2019,5,"100 min","Forky, Bo Peep's return, and Woody's new path.")
+            )
+        ),
+
+        // ---------------- SHREK & PUSS IN BOOTS ----------------
+        Franchise(
+            id = "shrek",
+            name = "Shrek & Puss in Boots",
+            tagline = "DreamWorks fairy-tale saga",
+            description = "Every Shrek film and Puss in Boots adventure in release or story order.",
+            colorHex = 0xFF558B2F,
+            emoji = "🧅",
+            tip = "Puss in Boots (2011) is a prequel set before Puss meets Shrek in Shrek 2. Puss in Boots: The Last Wish takes place after Shrek Forever After.",
+            entries = listOf(
+                e("shrk_pib1","Puss in Boots",MediaType.ANIMATION,2011,1,"90 min","Prequel — Puss, Kitty Softpaws, and Humpty Dumpty hunt the Golden Goose."),
+                e("shrk_1","Shrek",MediaType.ANIMATION,2001,2,"90 min","Shrek and Donkey rescue Princess Fiona from Lord Farquaad."),
+                e("shrk_2","Shrek 2",MediaType.ANIMATION,2004,3,"93 min","Far Far Away, Fairy Godmother, and Puss in Boots joins."),
+                e("shrk_3","Shrek the Third",MediaType.ANIMATION,2007,4,"93 min","Searching for Arthur while Prince Charming plots."),
+                e("shrk_4","Shrek Forever After",MediaType.ANIMATION,2010,5,"93 min","Rumpelstiltskin's deal creates an alternate timeline."),
+                e("shrk_pib2","Puss in Boots: The Last Wish",MediaType.ANIMATION,2022,6,"102 min","Puss is down to his last life and seeks the Wishing Star.")
+            )
+        ),
+
+        // ---------------- HOW TO TRAIN YOUR DRAGON ----------------
+        Franchise(
+            id = "httyd",
+            name = "How to Train Your Dragon",
+            tagline = "Animated films, series & original books",
+            description = "Hiccup and Toothless on Berk — films, bridging TV series, and Cressida Cowell's book series.",
+            colorHex = 0xFF00695C,
+            emoji = "🐉",
+            tip = "For the full animated story, watch Riders of Berk and Race to the Edge between Movie 1 and Movie 2.",
+            entries = listOf(
+                e("httyd_book","How to Train Your Dragon (Book Series)",MediaType.BOOK,2003,1,"12 books (2003–15)","Cressida Cowell's original novels (separate canon from films)."),
+                e("httyd_1","How to Train Your Dragon",MediaType.ANIMATION,2010,2,"98 min","Hiccup befriends Toothless and changes Berk forever."),
+                e("httyd_riders","DreamWorks Dragons: Riders & Defenders of Berk",MediaType.CARTOON,2012,3,"40 episodes","Bridges the first and second films."),
+                e("httyd_rtte","Dragons: Race to the Edge",MediaType.CARTOON,2015,4,"78 episodes","Six seasons leading directly into the second film."),
+                e("httyd_2","How to Train Your Dragon 2",MediaType.ANIMATION,2014,5,"102 min","Five years later — Valka, Drago Bludvist, and the Alpha."),
+                e("httyd_3","How to Train Your Dragon: The Hidden World",MediaType.ANIMATION,2019,6,"104 min","Grimmel, the Light Fury, and the Hidden World."),
+                e("httyd_home","How to Train Your Dragon: Homecoming",MediaType.ANIMATION,2019,7,"22 min","Holiday epilogue short set 10 years after The Hidden World.")
+            )
+        ),
+
+        // ---------------- DEMON SLAYER ----------------
+        Franchise(
+            id = "demonslayer",
+            name = "Demon Slayer",
+            tagline = "Kimetsu no Yaiba anime & films",
+            description = "Tanjiro Kamado's quest to cure Nezuko and defeat Muzan Kibutsuji — every season and film in order.",
+            colorHex = 0xFF00897B,
+            emoji = "🗡️",
+            tip = "After Season 1, watch the Mugen Train movie (or the 7-episode Mugen Train TV arc), then Entertainment District, Swordsmith Village, Hashira Training, and Infinity Castle.",
+            entries = listOf(
+                e("ds_s1","Demon Slayer — Season 1",MediaType.CARTOON,2019,1,"26 episodes","Tanjiro joins the Demon Slayer Corps; Mount Natagumo."),
+                e("ds_mugen","Demon Slayer: Mugen Train",MediaType.ANIMATION,2020,2,"117 min","Flame Hashira Rengoku aboard the Infinity Train."),
+                e("ds_s2","Demon Slayer — Entertainment District Arc",MediaType.CARTOON,2021,3,"11 episodes","Tengen Uzui vs. Upper Six in Yoshiwara."),
+                e("ds_s3","Demon Slayer — Swordsmith Village Arc",MediaType.CARTOON,2023,4,"11 episodes","Mitsuri and Muichiro defend the hidden village."),
+                e("ds_s4","Demon Slayer — Hashira Training Arc",MediaType.CARTOON,2024,5,"8 episodes","Final preparation before the assault on Muzan."),
+                e("ds_castle","Demon Slayer: Infinity Castle",MediaType.ANIMATION,2025,6,"Film trilogy","The final battle inside Muzan's Infinity Castle.")
+            )
+        ),
+
+        // ---------------- JUJUTSU KAISEN ----------------
+        Franchise(
+            id = "jjk",
+            name = "Jujutsu Kaisen",
+            tagline = "Anime seasons & JJK 0 prequel",
+            description = "Yuji Itadori, Gojo Satoru, and cursed spirits — release order vs. pure chronological order.",
+            colorHex = 0xFF283593,
+            emoji = "👁️",
+            tip = "Chronologically, Gojo's Hidden Inventory arc (Season 2, Eps 1–5) happens in 2006, JJK 0 in 2017, then Season 1 and the Shibuya Incident in 2018.",
+            entries = listOf(
+                e("jjk_s2a","Jujutsu Kaisen — Season 2: Hidden Inventory",MediaType.CARTOON,2023,1,"5 episodes","2006 — Teenage Gojo Satoru, Suguru Geto, and Toji Fushiguro."),
+                e("jjk_0","Jujutsu Kaisen 0",MediaType.ANIMATION,2021,2,"105 min","2017 — Yuta Okkotsu and Rika; prequel to Season 1."),
+                e("jjk_s1","Jujutsu Kaisen — Season 1",MediaType.CARTOON,2020,3,"24 episodes","2018 — Yuji swallows Sukuna's finger and joins Jujutsu High."),
+                e("jjk_s2b","Jujutsu Kaisen — Season 2: Shibuya Incident",MediaType.CARTOON,2023,4,"18 episodes","Halloween 2018 — The all-out battle in Shibuya.")
+            )
+        ),
+
+        // ---------------- BLEACH ----------------
+        Franchise(
+            id = "bleach",
+            name = "Bleach",
+            tagline = "Original anime arcs & Thousand-Year Blood War",
+            description = "Ichigo Kurosaki's journey as a Soul Reaper — canonical story arcs without filler, through TYBW.",
+            colorHex = 0xFFFF6F00,
+            emoji = "⚔️",
+            tip = "You can skip filler arcs (Bount, New Captain, Zanpakuto Rebellion, Reigai) and jump straight from Fullbring into Thousand-Year Blood War.",
+            entries = listOf(
+                e("bl_ss","Bleach — Substitute & Soul Society Arcs",MediaType.CARTOON,2004,1,"Eps 1–63","Ichigo gets Rukia's powers and invades Soul Society."),
+                e("bl_arrancar","Bleach — Arrancar & Hueco Mundo Arcs",MediaType.CARTOON,2006,2,"Eps 110–310 (canon)","Aizen, the Espada, and the battle for Karakura Town."),
+                e("bl_fullbring","Bleach — The Lost Agent (Fullbring Arc)",MediaType.CARTOON,2011,3,"Eps 343–366","Ichigo regains his Soul Reaper powers."),
+                e("bl_tybw1","Bleach: Thousand-Year Blood War — Part 1",MediaType.CARTOON,2022,4,"13 episodes","The Wandenreich Quincy invade Soul Society."),
+                e("bl_tybw2","Bleach: Thousand-Year Blood War — The Separation",MediaType.CARTOON,2023,5,"13 episodes","Second invasion; Squad Zero steps in."),
+                e("bl_tybw3","Bleach: Thousand-Year Blood War — The Conflict",MediaType.CARTOON,2024,6,"14 episodes","War inside the Soul King Palace.")
+            )
+        ),
+
+        // ---------------- THE WALKING DEAD UNIVERSE ----------------
+        Franchise(
+            id = "twd",
+            name = "The Walking Dead Universe",
+            tagline = "Comics, flagship series & spin-offs",
+            description = "Robert Kirkman's zombie apocalypse — the original comics, main series, prequels, and sequel spin-offs.",
+            colorHex = 0xFF4E342E,
+            emoji = "🧟",
+            tip = "Watch the flagship 11-season Walking Dead series first, then the three direct sequels: The Ones Who Live, Daryl Dixon, and Dead City.",
+            entries = listOf(
+                e("twd_comic","The Walking Dead (Comic Series)",MediaType.COMIC,2003,1,"193 issues (2003–19)","Original black-and-white comic run by Robert Kirkman."),
+                e("twd_ftwd","Fear the Walking Dead",MediaType.SERIES,2015,2,"8 seasons","Starts in Los Angeles at the very beginning of the outbreak."),
+                e("twd_main","The Walking Dead (Main Series)",MediaType.SERIES,2010,3,"11 seasons (177 eps)","Rick Grimes, Daryl, Michonne, and Negan."),
+                e("twd_wb","The Walking Dead: World Beyond",MediaType.SERIES,2020,4,"2 seasons","Sets up the Civic Republic Military (CRM) before The Ones Who Live."),
+                e("twd_towl","The Walking Dead: The Ones Who Live",MediaType.SERIES,2024,5,"6 episodes","Rick and Michonne's direct sequel."),
+                e("twd_daryl","The Walking Dead: Daryl Dixon",MediaType.SERIES,2023,6,"2+ seasons","Daryl washes ashore in France."),
+                e("twd_deadcity","The Walking Dead: Dead City",MediaType.SERIES,2023,7,"2+ seasons","Maggie and Negan in post-apocalyptic Manhattan.")
+            )
+        ),
+
+        // ---------------- THE DARK TOWER (STEPHEN KING) ----------------
+        Franchise(
+            id = "darktower",
+            name = "The Dark Tower",
+            tagline = "Stephen King's 8-book magnum opus",
+            description = "Roland Deschain, the last Gunslinger, quests across Mid-World toward the Dark Tower.",
+            colorHex = 0xFF3E2723,
+            emoji = "🗼",
+            tip = "The Wind Through the Keyhole was published last (2012) as 'Book 4.5' — chronologically it sits between Wizard and Glass and Wolves of the Calla.",
+            entries = listOf(
+                e("dt_1","The Gunslinger",MediaType.BOOK,1982,1,"231 pages","Book 1 — The man in black fled across the desert."),
+                e("dt_2","The Drawing of the Three",MediaType.BOOK,1987,2,"400 pages","Book 2 — Roland draws Eddie, Susannah, and Jake's world."),
+                e("dt_3","The Waste Lands",MediaType.BOOK,1991,3,"512 pages","Book 3 — The ka-tet boards Blaine the Mono."),
+                e("dt_4","Wizard and Glass",MediaType.BOOK,1997,4,"787 pages","Book 4 — Roland's tragic youth in Mejis."),
+                e("dt_45","The Wind Through the Keyhole",MediaType.BOOK,2012,5,"336 pages","Book 4.5 — Chronologically set between Books 4 and 5."),
+                e("dt_5","Wolves of the Calla",MediaType.BOOK,2003,6,"714 pages","Book 5 — Defending Calla Bryn Sturgis."),
+                e("dt_6","Song of Susannah",MediaType.BOOK,2004,7,"432 pages","Book 6 — Keystone Earth and the Dixie Pig."),
+                e("dt_7","The Dark Tower",MediaType.BOOK,2004,8,"845 pages","Book 7 — The Crimson King and the Tower itself.")
+            )
+        ),
+
+        // ---------------- BRANDON SANDERSON'S COSMERE ----------------
+        Franchise(
+            id = "cosmere",
+            name = "Brandon Sanderson's Cosmere",
+            tagline = "Mistborn, Stormlight Archive & standalone novels",
+            description = "An interconnected fantasy universe spanning multiple worlds — start with Mistborn Era 1 or The Way of Kings.",
+            colorHex = 0xFF1A237E,
+            emoji = "✨",
+            tip = "Best starting path: Mistborn Era 1 (books 1–3) → Warbreaker → The Stormlight Archive (Way of Kings through Wind and Truth) → Mistborn Era 2.",
+            entries = listOf(
+                e("cos_elantris","Elantris",MediaType.BOOK,2005,1,"592 pages","Earliest Cosmere novel — the fallen city of Sel."),
+                e("cos_mb1","Mistborn: The Final Empire",MediaType.BOOK,2006,2,"541 pages","Mistborn Era 1, Book 1 — Vin and Kelsier's heist."),
+                e("cos_mb2","The Well of Ascension",MediaType.BOOK,2007,3,"590 pages","Mistborn Era 1, Book 2 — Defending Luthadel."),
+                e("cos_mb3","The Hero of Ages",MediaType.BOOK,2008,4,"572 pages","Mistborn Era 1, Book 3 — Ruin and Preservation."),
+                e("cos_warbreaker","Warbreaker",MediaType.BOOK,2009,5,"592 pages","Standalone on Nalthis — read before Words of Radiance!"),
+                e("cos_sa1","The Way of Kings",MediaType.BOOK,2010,6,"1007 pages","Stormlight Archive Book 1 — Kaladin, Shallan, and Dalinar."),
+                e("cos_sa2","Words of Radiance",MediaType.BOOK,2014,7,"1087 pages","Stormlight Archive Book 2 — The Shattered Plains."),
+                e("cos_sa3","Oathbringer",MediaType.BOOK,2017,8,"1243 pages","Stormlight Archive Book 3 — Urithiru and Dalinar's past."),
+                e("cos_sa4","Rhythm of War",MediaType.BOOK,2020,9,"1232 pages","Stormlight Archive Book 4 — The occupation of Urithiru."),
+                e("cos_sa5","Wind and Truth",MediaType.BOOK,2024,10,"1344 pages","Stormlight Archive Book 5 — Finale of the first five-book arc."),
+                e("cos_mb4","The Alloy of Law (Mistborn Era 2)",MediaType.BOOK,2011,11,"332 pages","300 years after Era 1 — Wax and Wayne (4 books through The Lost Metal).")
             )
         )
     )

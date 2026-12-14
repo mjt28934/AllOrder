@@ -35,4 +35,5 @@ privately; future updates must use the same key).
 ## Versions
 
 - **v0.1** — initial release: 12 franchises, 165 titles, live covers
+- **v0.4** — Editorial, human-crafted UI redesign: neutral obsidian & warm cinema amber palette (replacing the purple theme), unobstructed poster-first cards, clean typography without emoji clutter, hairline list rows, circular check toggles, and matching dark app icon
 - **v0.3** — Fixed real poster loading (Wikipedia `pilicense=any` + Wikimedia `User-Agent`), redesigned UI (poster-backed franchise cards, category filters, hero headers, in-franchise media filters, entry detail bottom sheet, scrollable search chips), and added 11 new franchises (34 total / 391 titles)

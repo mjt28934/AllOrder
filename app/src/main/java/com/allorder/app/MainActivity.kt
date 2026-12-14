@@ -7,7 +7,6 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -38,31 +37,37 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.compose.AsyncImagePainter
 import coil.request.ImageRequest
 
-private val BgDark = Color(0xFF0D0E15)
-private val CardDark = Color(0xFF161824)
-private val ElevatedDark = Color(0xFF222536)
-private val BorderSubtle = Color(0xFF2B2F45)
-private val TextMuted = Color(0xFF9AA0B8)
-private val AccentPurple = Color(0xFF9D8CFF)
-private val DoneGreen = Color(0xFF38C172)
+// Warm obsidian & editorial cinema palette (no blue/purple tint)
+private val BgCanvas = Color(0xFF111111)
+private val SurfaceCard = Color(0xFF1A1A1A)
+private val SurfaceSubtle = Color(0xFF242424)
+private val DividerLine = Color(0xFF262626)
+private val InkPrimary = Color(0xFFF3F1EC)
+private val InkSecondary = Color(0xFF9E9B94)
+private val InkMuted = Color(0xFF6B6862)
+private val AccentAmber = Color(0xFFE5A93B)
+private val InkOnLight = Color(0xFF141311)
+private val DoneSage = Color(0xFF5FB882)
 
 /**
- * Real poster/cover artwork resolved live via Wikipedia (with Wikimedia-compliant User-Agent).
- * Shows a refined gradient placeholder while loading or if offline.
+ * Clean poster / cover artwork resolved live via Wikipedia.
+ * Uses a quiet typographic monogram placeholder while loading or offline.
  */
 @Composable
 fun CoverImage(
     entry: Entry,
-    accent: Color,
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop
 ) {
@@ -80,27 +85,16 @@ fun CoverImage(
     }
 
     Box(
-        modifier.background(
-            Brush.verticalGradient(
-                listOf(accent.copy(alpha = 0.35f), CardDark)
-            )
-        ),
+        modifier.background(SurfaceSubtle),
         contentAlignment = Alignment.Center
     ) {
         if (!imageLoaded) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(6.dp)
-            ) {
-                Text(entry.type.emoji, fontSize = 22.sp)
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    entry.title.take(1).uppercase(),
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = accent.copy(alpha = 0.9f)
-                )
-            }
+            Text(
+                entry.title.take(1).uppercase(),
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Medium,
+                color = InkMuted
+            )
         }
         if (!url.isNullOrBlank()) {
             AsyncImage(
@@ -116,6 +110,67 @@ fun CoverImage(
                 },
                 modifier = Modifier.fillMaxSize()
             )
+        }
+    }
+}
+
+@Composable
+private fun PillTab(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(if (selected) InkPrimary else SurfaceCard)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = label,
+            fontSize = 13.sp,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            color = if (selected) InkOnLight else InkSecondary,
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+private fun CheckCircleButton(
+    checked: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .clickable(onClick = onToggle),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(24.dp)
+                .clip(CircleShape)
+                .background(if (checked) DoneSage else Color.Transparent)
+                .border(
+                    width = 1.5.dp,
+                    color = if (checked) DoneSage else InkMuted,
+                    shape = CircleShape
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            if (checked) {
+                Icon(
+                    imageVector = Icons.Filled.Check,
+                    contentDescription = "Completed",
+                    tint = InkOnLight,
+                    modifier = Modifier.size(14.dp)
+                )
+            }
         }
     }
 }
@@ -140,13 +195,15 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme(
                 colorScheme = darkColorScheme(
-                    primary = AccentPurple,
-                    background = BgDark,
-                    surface = CardDark,
-                    surfaceVariant = ElevatedDark,
-                    onBackground = Color.White,
-                    onSurface = Color.White,
-                    onSurfaceVariant = TextMuted
+                    primary = AccentAmber,
+                    onPrimary = InkOnLight,
+                    background = BgCanvas,
+                    surface = SurfaceCard,
+                    surfaceVariant = SurfaceSubtle,
+                    onBackground = InkPrimary,
+                    onSurface = InkPrimary,
+                    onSurfaceVariant = InkSecondary,
+                    outline = DividerLine
                 )
             ) {
                 AllOrderApp()
@@ -181,107 +238,100 @@ fun AllOrderApp() {
     }
 
     Scaffold(
-        containerColor = BgDark,
+        containerColor = BgCanvas,
         topBar = {
-            TopAppBar(
-                title = {
-                    val title = when (val s = screen) {
-                        Screen.Home -> "AllOrder"
-                        is Screen.Detail -> FranchiseData.byId(s.franchiseId)?.name ?: "AllOrder"
-                        Screen.Search -> "Search"
-                        Screen.Progress -> "My Progress"
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (screen is Screen.Home) {
-                            Box(
-                                Modifier
-                                    .size(30.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(
-                                        Brush.linearGradient(
-                                            listOf(AccentPurple, Color(0xFF5C4CE0))
-                                        )
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text("A", fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = Color.White)
+            Column {
+                TopAppBar(
+                    title = {
+                        when (val s = screen) {
+                            Screen.Home -> {
+                                Text(
+                                    buildAnnotatedString {
+                                        append("AllOrder")
+                                        withStyle(SpanStyle(color = AccentAmber)) { append(".") }
+                                    },
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 21.sp,
+                                    letterSpacing = (-0.4).sp
+                                )
                             }
-                            Spacer(Modifier.width(10.dp))
+                            is Screen.Detail -> {
+                                Text(
+                                    FranchiseData.byId(s.franchiseId)?.name ?: "AllOrder",
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 18.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            Screen.Search -> {
+                                Text("Search", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+                            }
+                            Screen.Progress -> {
+                                Text("Progress", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+                            }
                         }
-                        Text(
-                            title,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                },
-                navigationIcon = {
-                    if (screen !is Screen.Home) {
-                        IconButton(onClick = { screen = Screen.Home }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    },
+                    navigationIcon = {
+                        if (screen !is Screen.Home) {
+                            IconButton(onClick = { screen = Screen.Home }) {
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                            }
                         }
-                    }
-                },
-                actions = {
-                    if (screen is Screen.Home) {
-                        IconButton(onClick = { screen = Screen.Search }) {
-                            Icon(Icons.Filled.Search, contentDescription = "Search")
+                    },
+                    actions = {
+                        if (screen is Screen.Home) {
+                            IconButton(onClick = { screen = Screen.Search }) {
+                                Icon(Icons.Filled.Search, contentDescription = "Search")
+                            }
                         }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = BgDark,
-                    titleContentColor = Color.White,
-                    navigationIconContentColor = Color.White,
-                    actionIconContentColor = Color.White
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = BgCanvas,
+                        titleContentColor = InkPrimary,
+                        navigationIconContentColor = InkPrimary,
+                        actionIconContentColor = InkSecondary
+                    )
                 )
-            )
+                HorizontalDivider(color = DividerLine, thickness = 0.5.dp)
+            }
         },
         bottomBar = {
-            NavigationBar(
-                containerColor = CardDark,
-                tonalElevation = 0.dp
-            ) {
-                NavigationBarItem(
-                    selected = screen is Screen.Home || screen is Screen.Detail,
-                    onClick = { screen = Screen.Home },
-                    icon = { Icon(Icons.Filled.Home, contentDescription = "Home") },
-                    label = { Text("Franchises") },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = AccentPurple,
-                        selectedTextColor = AccentPurple,
-                        indicatorColor = AccentPurple.copy(alpha = 0.16f),
-                        unselectedIconColor = TextMuted,
-                        unselectedTextColor = TextMuted
+            Column {
+                HorizontalDivider(color = DividerLine, thickness = 0.5.dp)
+                NavigationBar(
+                    containerColor = Color(0xFF141414),
+                    tonalElevation = 0.dp
+                ) {
+                    val navColors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = InkPrimary,
+                        selectedTextColor = InkPrimary,
+                        indicatorColor = SurfaceSubtle,
+                        unselectedIconColor = InkMuted,
+                        unselectedTextColor = InkMuted
                     )
-                )
-                NavigationBarItem(
-                    selected = screen is Screen.Search,
-                    onClick = { screen = Screen.Search },
-                    icon = { Icon(Icons.Filled.Search, contentDescription = "Search") },
-                    label = { Text("Search") },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = AccentPurple,
-                        selectedTextColor = AccentPurple,
-                        indicatorColor = AccentPurple.copy(alpha = 0.16f),
-                        unselectedIconColor = TextMuted,
-                        unselectedTextColor = TextMuted
+                    NavigationBarItem(
+                        selected = screen is Screen.Home || screen is Screen.Detail,
+                        onClick = { screen = Screen.Home },
+                        icon = { Icon(Icons.Filled.Home, contentDescription = "Library") },
+                        label = { Text("Library", fontSize = 11.sp) },
+                        colors = navColors
                     )
-                )
-                NavigationBarItem(
-                    selected = screen is Screen.Progress,
-                    onClick = { screen = Screen.Progress },
-                    icon = { Icon(Icons.Filled.CheckCircle, contentDescription = "Progress") },
-                    label = { Text("Progress") },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = AccentPurple,
-                        selectedTextColor = AccentPurple,
-                        indicatorColor = AccentPurple.copy(alpha = 0.16f),
-                        unselectedIconColor = TextMuted,
-                        unselectedTextColor = TextMuted
+                    NavigationBarItem(
+                        selected = screen is Screen.Search,
+                        onClick = { screen = Screen.Search },
+                        icon = { Icon(Icons.Filled.Search, contentDescription = "Search") },
+                        label = { Text("Search", fontSize = 11.sp) },
+                        colors = navColors
                     )
-                )
+                    NavigationBarItem(
+                        selected = screen is Screen.Progress,
+                        onClick = { screen = Screen.Progress },
+                        icon = { Icon(Icons.Filled.CheckCircle, contentDescription = "Progress") },
+                        label = { Text("Progress", fontSize = 11.sp) },
+                        colors = navColors
+                    )
+                }
             }
         }
     ) { padding ->
@@ -331,130 +381,112 @@ fun HomeScreen(onOpen: (String) -> Unit, doneIds: Set<String>) {
         }
     }
     val totalTitles = remember { FranchiseData.franchises.sumOf { it.entries.size } }
-    val pct = if (totalTitles == 0) 0f else doneIds.size.toFloat() / totalTitles
 
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
         modifier = Modifier.fillMaxSize()
     ) {
-        // Header + overall progress card
+        // Editorial header (no giant bordered progress box)
         item(span = { GridItemSpan(2) }) {
             Column {
                 Text(
-                    "Watch & Read in Order",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.ExtraBold
+                    "WATCH & READ GUIDES",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = 1.1.sp,
+                    color = InkMuted
                 )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    "${FranchiseData.franchises.size} franchises • $totalTitles movies, books, comics & shows",
-                    color = TextMuted,
-                    style = MaterialTheme.typography.bodySmall
-                )
-                Spacer(Modifier.height(12.dp))
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = CardDark,
-                    border = BorderStroke(1.dp, BorderSubtle)
+                Spacer(Modifier.height(4.dp))
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.Bottom
                 ) {
-                    Column(Modifier.padding(12.dp)) {
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                "Overall Progress",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = TextMuted
-                            )
-                            Text(
-                                "${doneIds.size} / $totalTitles  (${(pct * 100).toInt()}%)",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = AccentPurple,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        LinearProgressIndicator(
-                            progress = { pct },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(6.dp)
-                                .clip(RoundedCornerShape(3.dp)),
-                            color = AccentPurple,
-                            trackColor = ElevatedDark
-                        )
-                    }
+                    Text(
+                        "Franchises",
+                        fontSize = 26.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = (-0.5).sp,
+                        color = InkPrimary
+                    )
+                    Text(
+                        if (doneIds.isEmpty()) "${FranchiseData.franchises.size} guides · $totalTitles titles"
+                        else "${doneIds.size} of $totalTitles done",
+                        fontSize = 12.sp,
+                        color = InkSecondary,
+                        modifier = Modifier.padding(bottom = 3.dp)
+                    )
                 }
             }
         }
 
-        // Continue strip (only if user has started something)
+        // Continue shelf (only when user has started something)
         if (inProgress.isNotEmpty()) {
             item(span = { GridItemSpan(2) }) {
                 Column {
                     Text(
                         "Continue",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = InkSecondary
                     )
                     Spacer(Modifier.height(8.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(inProgress, key = { "cont_${it.id}" }) { f ->
                             val doneCount = f.entries.count { it.id in doneIds }
                             val nextUp = f.entries.firstOrNull { it.id !in doneIds }
-                            Surface(
+                            Row(
                                 modifier = Modifier
-                                    .width(240.dp)
-                                    .clickable { onOpen(f.id) },
-                                shape = RoundedCornerShape(14.dp),
-                                color = CardDark,
-                                border = BorderStroke(1.dp, Color(f.colorHex).copy(alpha = 0.45f))
+                                    .width(236.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(SurfaceCard)
+                                    .clickable { onOpen(f.id) }
+                                    .padding(10.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                if (nextUp != null) {
+                                    CoverImage(
+                                        entry = nextUp,
+                                        modifier = Modifier
+                                            .width(42.dp)
+                                            .height(63.dp)
+                                            .clip(RoundedCornerShape(6.dp))
+                                    )
+                                    Spacer(Modifier.width(10.dp))
+                                }
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        f.name,
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 13.sp,
+                                        color = InkPrimary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
                                     if (nextUp != null) {
-                                        CoverImage(
-                                            entry = nextUp,
-                                            accent = Color(f.colorHex),
-                                            modifier = Modifier
-                                                .width(44.dp)
-                                                .height(66.dp)
-                                                .clip(RoundedCornerShape(8.dp))
-                                        )
-                                        Spacer(Modifier.width(10.dp))
-                                    }
-                                    Column(Modifier.weight(1f)) {
+                                        Spacer(Modifier.height(2.dp))
                                         Text(
-                                            f.name,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 13.sp,
+                                            "Next: ${nextUp.title}",
+                                            color = InkSecondary,
+                                            fontSize = 11.sp,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
-                                        if (nextUp != null) {
-                                            Text(
-                                                "Next: ${nextUp.title}",
-                                                color = TextMuted,
-                                                fontSize = 11.sp,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        }
-                                        Spacer(Modifier.height(6.dp))
-                                        LinearProgressIndicator(
-                                            progress = { doneCount.toFloat() / f.entries.size },
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(5.dp)
-                                                .clip(RoundedCornerShape(3.dp)),
-                                            color = Color(f.colorHex),
-                                            trackColor = ElevatedDark
-                                        )
                                     }
+                                    Spacer(Modifier.height(8.dp))
+                                    LinearProgressIndicator(
+                                        progress = { doneCount.toFloat() / f.entries.size },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(3.dp)
+                                            .clip(RoundedCornerShape(2.dp)),
+                                        color = AccentAmber,
+                                        trackColor = SurfaceSubtle,
+                                        drawStopIndicator = {}
+                                    )
                                 }
                             }
                         }
@@ -463,206 +495,113 @@ fun HomeScreen(onOpen: (String) -> Unit, doneIds: Set<String>) {
             }
         }
 
-        // Category filter chips
+        // Clean text category tabs (no emojis)
         item(span = { GridItemSpan(2) }) {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item {
-                    FilterChip(
+                    PillTab(
+                        label = "All",
                         selected = selectedCategory == null,
-                        onClick = { selectedCategory = null },
-                        label = { Text("All (${FranchiseData.franchises.size})") },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = AccentPurple,
-                            selectedLabelColor = Color.White,
-                            containerColor = CardDark,
-                            labelColor = TextMuted
-                        ),
-                        border = FilterChipDefaults.filterChipBorder(
-                            enabled = true,
-                            selected = selectedCategory == null,
-                            borderColor = BorderSubtle
-                        )
+                        onClick = { selectedCategory = null }
                     )
                 }
                 items(FranchiseCategory.entries) { cat ->
                     val selected = selectedCategory == cat
-                    FilterChip(
+                    PillTab(
+                        label = cat.label,
                         selected = selected,
-                        onClick = { selectedCategory = if (selected) null else cat },
-                        label = { Text("${cat.emoji} ${cat.label}") },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = AccentPurple,
-                            selectedLabelColor = Color.White,
-                            containerColor = CardDark,
-                            labelColor = TextMuted
-                        ),
-                        border = FilterChipDefaults.filterChipBorder(
-                            enabled = true,
-                            selected = selected,
-                            borderColor = BorderSubtle
-                        )
+                        onClick = { selectedCategory = if (selected) null else cat }
                     )
                 }
             }
         }
 
-        // Poster-backed Franchise Grid
+        // Poster-first 2-column grid (unobstructed artwork)
         items(filteredFranchises, key = { it.id }) { f ->
-            FranchiseGridCard(
+            FranchisePosterCard(
                 franchise = f,
                 doneCount = f.entries.count { it.id in doneIds },
                 onClick = { onOpen(f.id) }
             )
         }
 
-        item(span = { GridItemSpan(2) }) { Spacer(Modifier.height(16.dp)) }
+        item(span = { GridItemSpan(2) }) { Spacer(Modifier.height(12.dp)) }
     }
 }
 
 @Composable
-private fun FranchiseGridCard(
+private fun FranchisePosterCard(
     franchise: Franchise,
     doneCount: Int,
     onClick: () -> Unit
 ) {
-    val accent = Color(franchise.colorHex)
     val progress = if (franchise.entries.isEmpty()) 0f else doneCount.toFloat() / franchise.entries.size
+    val isComplete = doneCount == franchise.entries.size && franchise.entries.isNotEmpty()
     val hero = franchise.heroEntry
 
-    Card(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .height(255.dp)
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = CardDark),
-        border = BorderStroke(1.dp, BorderSubtle)
+            .clickable(onClick = onClick)
     ) {
-        Box(Modifier.fillMaxSize()) {
-            // Top poster artwork with smooth dark fade
+        // Clean 2:3 poster tile — zero stickers or emojis pasted on top
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(0.68f)
+                .clip(RoundedCornerShape(10.dp))
+                .background(SurfaceCard)
+        ) {
             if (hero != null) {
-                CoverImage(
-                    entry = hero,
-                    accent = accent,
-                    modifier = Modifier
+                CoverImage(entry = hero, modifier = Modifier.fillMaxSize())
+            }
+            // Subtle bottom edge progress bar only when user has progress
+            if (doneCount > 0) {
+                Box(
+                    Modifier
+                        .align(Alignment.BottomCenter)
                         .fillMaxWidth()
-                        .height(165.dp)
-                )
-            }
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(168.dp)
-                    .background(
-                        Brush.verticalGradient(
-                            colorStops = arrayOf(
-                                0.0f to Color.Black.copy(alpha = 0.15f),
-                                0.55f to CardDark.copy(alpha = 0.45f),
-                                1.0f to CardDark
-                            )
-                        )
-                    )
-            )
-
-            // Entry count pill top-right
-            Surface(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(8.dp),
-                shape = RoundedCornerShape(20.dp),
-                color = Color.Black.copy(alpha = 0.65f)
-            ) {
-                Text(
-                    "${franchise.entries.size} titles",
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color.White
-                )
-            }
-
-            // Emoji badge top-left
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(8.dp)
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(Color.Black.copy(alpha = 0.65f))
-                    .border(1.5.dp, accent, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(franchise.emoji, fontSize = 15.sp)
-            }
-
-            // Bottom details
-            Column(
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .fillMaxWidth()
-                    .padding(12.dp)
-            ) {
-                Text(
-                    franchise.name,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
-                    lineHeight = 18.sp,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    color = Color.White
-                )
-                Spacer(Modifier.height(3.dp))
-                Text(
-                    franchise.tagline,
-                    color = TextMuted,
-                    fontSize = 11.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(Modifier.height(8.dp))
-                LinearProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(5.dp)
-                        .clip(RoundedCornerShape(3.dp)),
-                    color = if (doneCount == franchise.entries.size && franchise.entries.isNotEmpty()) DoneGreen else accent,
-                    trackColor = ElevatedDark
-                )
-                Spacer(Modifier.height(4.dp))
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                        .height(3.dp)
+                        .background(Color.Black.copy(alpha = 0.5f))
                 ) {
-                    Text(
-                        "$doneCount/${franchise.entries.size} done",
-                        color = TextMuted,
-                        fontSize = 10.sp
+                    Box(
+                        Modifier
+                            .fillMaxHeight()
+                            .fillMaxWidth(progress.coerceIn(0f, 1f))
+                            .background(if (isComplete) DoneSage else AccentAmber)
                     )
-                    if (doneCount == franchise.entries.size && franchise.entries.isNotEmpty()) {
-                        Text("🏆 Complete", color = DoneGreen, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                    }
                 }
             }
         }
-    }
-}
 
-@Composable
-fun ChipSmall(text: String, tint: Color = ElevatedDark, textColor: Color = Color(0xFFD5D9EA)) {
-    Surface(shape = RoundedCornerShape(20.dp), color = tint) {
+        Spacer(Modifier.height(8.dp))
+
         Text(
-            text,
-            Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-            fontSize = 11.sp,
-            color = textColor,
-            maxLines = 1
+            franchise.name,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 14.sp,
+            lineHeight = 18.sp,
+            color = InkPrimary,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = when {
+                isComplete -> "${franchise.entries.size} titles · Complete"
+                doneCount > 0 -> "$doneCount of ${franchise.entries.size} done"
+                else -> "${franchise.entries.size} titles"
+            },
+            fontSize = 12.sp,
+            color = if (isComplete) DoneSage else InkMuted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
 
 // ---------- FRANCHISE DETAIL ----------
-@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FranchiseDetail(
     franchise: Franchise,
@@ -671,7 +610,6 @@ fun FranchiseDetail(
     doneIds: Set<String>,
     onToggle: (String) -> Unit
 ) {
-    val accent = Color(franchise.colorHex)
     var mediaFilter by remember(franchise.id) { mutableStateOf<MediaType?>(null) }
     var selectedEntry by remember { mutableStateOf<Pair<Int, Entry>?>(null) }
 
@@ -689,275 +627,247 @@ fun FranchiseDetail(
 
     val doneCount = franchise.entries.count { it.id in doneIds }
     val pct = if (franchise.entries.isEmpty()) 0f else doneCount.toFloat() / franchise.entries.size
+    val isComplete = doneCount == franchise.entries.size && franchise.entries.isNotEmpty()
 
     LazyColumn(
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
         modifier = Modifier.fillMaxSize()
     ) {
-        // Hero Header Card
+        // Clean editorial header
         item {
-            Surface(
-                shape = RoundedCornerShape(18.dp),
-                color = CardDark,
-                border = BorderStroke(1.dp, accent.copy(alpha = 0.4f))
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top
             ) {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .background(
-                            Brush.horizontalGradient(
-                                listOf(accent.copy(alpha = 0.18f), Color.Transparent)
-                            )
-                        )
-                        .padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    franchise.heroEntry?.let { hero ->
-                        CoverImage(
-                            entry = hero,
-                            accent = accent,
-                            modifier = Modifier
-                                .width(68.dp)
-                                .height(102.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                        )
-                        Spacer(Modifier.width(14.dp))
-                    }
-                    Column(Modifier.weight(1f)) {
+                franchise.heroEntry?.let { hero ->
+                    CoverImage(
+                        entry = hero,
+                        modifier = Modifier
+                            .width(80.dp)
+                            .height(120.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                    )
+                    Spacer(Modifier.width(14.dp))
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        franchise.tagline,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = AccentAmber
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        franchise.description,
+                        fontSize = 13.sp,
+                        lineHeight = 19.sp,
+                        color = InkSecondary
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
                         Text(
-                            franchise.description,
-                            color = Color(0xFFDDE1F2),
-                            style = MaterialTheme.typography.bodySmall,
-                            lineHeight = 18.sp
+                            "$doneCount of ${franchise.entries.size} completed",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = if (isComplete) DoneSage else InkPrimary
                         )
-                        Spacer(Modifier.height(10.dp))
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                "$doneCount of ${franchise.entries.size} completed",
-                                color = accent,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 12.sp
-                            )
-                            Text(
-                                "${(pct * 100).toInt()}%",
-                                color = TextMuted,
-                                fontSize = 12.sp
-                            )
-                        }
-                        Spacer(Modifier.height(5.dp))
-                        LinearProgressIndicator(
-                            progress = { pct },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(6.dp)
-                                .clip(RoundedCornerShape(3.dp)),
-                            color = accent,
-                            trackColor = ElevatedDark
+                        Text(
+                            "${(pct * 100).toInt()}%",
+                            fontSize = 12.sp,
+                            color = InkMuted
                         )
                     }
+                    Spacer(Modifier.height(6.dp))
+                    LinearProgressIndicator(
+                        progress = { pct },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(3.dp)
+                            .clip(RoundedCornerShape(2.dp)),
+                        color = if (isComplete) DoneSage else AccentAmber,
+                        trackColor = SurfaceSubtle,
+                        drawStopIndicator = {}
+                    )
                 }
             }
+            Spacer(Modifier.height(18.dp))
         }
 
-        // Release vs Chronological Segmented Toggle
+        // Clean neutral segmented control
         item {
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(CardDark)
-                    .border(1.dp, BorderSubtle, RoundedCornerShape(14.dp))
-                    .padding(4.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(SurfaceCard)
+                    .padding(3.dp)
             ) {
                 OrderMode.entries.forEach { m ->
                     val selected = m == mode
                     Box(
                         Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (selected) accent else Color.Transparent)
+                            .clip(RoundedCornerShape(7.dp))
+                            .background(if (selected) InkPrimary else Color.Transparent)
                             .clickable { onModeChange(m) }
-                            .padding(vertical = 10.dp),
+                            .padding(vertical = 9.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             m.label,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (selected) Color.White else TextMuted,
-                            fontSize = 14.sp
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (selected) InkOnLight else InkSecondary,
+                            fontSize = 13.sp
                         )
                     }
                 }
             }
+            Spacer(Modifier.height(14.dp))
         }
 
-        // Timeline Tip
+        // Quiet editorial note (left amber bar, no emoji)
         if (franchise.tip.isNotEmpty()) {
             item {
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = ElevatedDark.copy(alpha = 0.8f),
-                    border = BorderStroke(1.dp, BorderSubtle)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min)
                 ) {
+                    Box(
+                        Modifier
+                            .width(2.dp)
+                            .fillMaxHeight()
+                            .background(AccentAmber)
+                    )
+                    Spacer(Modifier.width(10.dp))
                     Text(
-                        "💡 ${franchise.tip}",
-                        Modifier.padding(12.dp),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFFD5D9EA),
-                        lineHeight = 18.sp
+                        franchise.tip,
+                        fontSize = 12.sp,
+                        lineHeight = 18.sp,
+                        color = InkSecondary,
+                        modifier = Modifier.padding(vertical = 2.dp)
                     )
                 }
+                Spacer(Modifier.height(14.dp))
             }
         }
 
-        // In-franchise Media Type Filter (only if franchise mixes 2+ types)
+        // Media type filter pills (only when franchise mixes 2+ types)
         if (availableTypes.size > 1) {
             item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     item {
-                        FilterChip(
+                        PillTab(
+                            label = "All (${franchise.entries.size})",
                             selected = mediaFilter == null,
-                            onClick = { mediaFilter = null },
-                            label = { Text("All (${franchise.entries.size})") },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = accent,
-                                selectedLabelColor = Color.White,
-                                containerColor = CardDark,
-                                labelColor = TextMuted
-                            ),
-                            border = FilterChipDefaults.filterChipBorder(
-                                enabled = true,
-                                selected = mediaFilter == null,
-                                borderColor = BorderSubtle
-                            )
+                            onClick = { mediaFilter = null }
                         )
                     }
                     items(availableTypes) { t ->
                         val count = franchise.entries.count { it.type == t }
                         val sel = mediaFilter == t
-                        FilterChip(
+                        PillTab(
+                            label = "${t.label} ($count)",
                             selected = sel,
-                            onClick = { mediaFilter = if (sel) null else t },
-                            label = { Text("${t.emoji} ${t.label} ($count)") },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = accent,
-                                selectedLabelColor = Color.White,
-                                containerColor = CardDark,
-                                labelColor = TextMuted
-                            ),
-                            border = FilterChipDefaults.filterChipBorder(
-                                enabled = true,
-                                selected = sel,
-                                borderColor = BorderSubtle
-                            )
+                            onClick = { mediaFilter = if (sel) null else t }
                         )
                     }
                 }
+                Spacer(Modifier.height(12.dp))
             }
         }
 
-        // Timeline Entries
+        item {
+            HorizontalDivider(color = DividerLine, thickness = 0.5.dp)
+        }
+
+        // Clean hairline-separated timeline rows
         itemsIndexed(ordered, key = { _, e -> e.id }) { index, entry ->
             val isDone = entry.id in doneIds
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { selectedEntry = (index + 1) to entry },
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = if (isDone) CardDark.copy(alpha = 0.7f) else CardDark
-                ),
-                border = BorderStroke(
-                    1.dp,
-                    if (isDone) DoneGreen.copy(alpha = 0.35f) else BorderSubtle
-                )
-            ) {
+            val metaParts = buildList {
+                add(entry.type.label)
+                add(entry.year.toString())
+                if (entry.runtimeNote.isNotEmpty()) add(entry.runtimeNote)
+            }.joinToString(" · ")
+
+            Column {
                 Row(
-                    Modifier.padding(12.dp),
-                    verticalAlignment = Alignment.Top
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { selectedEntry = (index + 1) to entry }
+                        .padding(vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // 2:3 real poster with order badge
-                    Box(
-                        Modifier
-                            .width(76.dp)
-                            .height(114.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                    ) {
-                        CoverImage(entry, accent, Modifier.fillMaxSize())
-                        Box(
-                            Modifier
-                                .align(Alignment.TopStart)
-                                .padding(5.dp)
-                                .clip(CircleShape)
-                                .background(if (isDone) DoneGreen else accent),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (isDone) {
-                                Icon(
-                                    Icons.Filled.Check,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(20.dp).padding(3.dp)
-                                )
-                            } else {
-                                Text(
-                                    "${index + 1}",
-                                    fontWeight = FontWeight.ExtraBold,
-                                    fontSize = 11.sp,
-                                    color = Color.White,
-                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
-                                )
-                            }
-                        }
-                    }
+                    Text(
+                        text = (index + 1).toString().padStart(2, '0'),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = if (isDone) DoneSage else InkMuted,
+                        modifier = Modifier.width(26.dp)
+                    )
+
+                    CoverImage(
+                        entry = entry,
+                        modifier = Modifier
+                            .width(54.dp)
+                            .height(81.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                    )
 
                     Spacer(Modifier.width(12.dp))
 
                     Column(Modifier.weight(1f)) {
                         Text(
                             entry.title,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             fontSize = 15.sp,
+                            lineHeight = 20.sp,
                             textDecoration = if (isDone) TextDecoration.LineThrough else TextDecoration.None,
-                            color = if (isDone) TextMuted else Color.White,
+                            color = if (isDone) InkMuted else InkPrimary,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
+                        Spacer(Modifier.height(3.dp))
+                        Text(
+                            metaParts,
+                            fontSize = 12.sp,
+                            color = InkSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        if (entry.phase.isNotEmpty()) {
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                entry.phase,
+                                fontSize = 11.sp,
+                                color = AccentAmber.copy(alpha = 0.9f),
+                                maxLines = 1
+                            )
+                        }
                         if (entry.synopsis.isNotEmpty()) {
-                            Spacer(Modifier.height(3.dp))
+                            Spacer(Modifier.height(4.dp))
                             Text(
                                 entry.synopsis,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = TextMuted,
+                                fontSize = 12.sp,
+                                lineHeight = 16.sp,
+                                color = InkMuted,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
-                        Spacer(Modifier.height(8.dp))
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            ChipSmall("${entry.type.emoji} ${entry.type.label}")
-                            ChipSmall("${entry.year}")
-                            if (entry.runtimeNote.isNotEmpty()) ChipSmall(entry.runtimeNote)
-                            if (entry.phase.isNotEmpty()) ChipSmall(entry.phase, accent.copy(alpha = 0.22f), Color.White)
-                        }
                     }
 
-                    Checkbox(
+                    Spacer(Modifier.width(4.dp))
+
+                    CheckCircleButton(
                         checked = isDone,
-                        onCheckedChange = { onToggle(entry.id) },
-                        colors = CheckboxDefaults.colors(
-                            checkedColor = DoneGreen,
-                            uncheckedColor = TextMuted
-                        )
+                        onToggle = { onToggle(entry.id) }
                     )
                 }
+                HorizontalDivider(color = DividerLine, thickness = 0.5.dp)
             }
         }
 
@@ -967,10 +877,17 @@ fun FranchiseDetail(
     // Entry Detail Bottom Sheet
     selectedEntry?.let { (orderNum, entry) ->
         val isDone = entry.id in doneIds
+        val metaParts = buildList {
+            add(entry.type.label)
+            add(entry.year.toString())
+            if (entry.runtimeNote.isNotEmpty()) add(entry.runtimeNote)
+            if (entry.phase.isNotEmpty()) add(entry.phase)
+        }.joinToString(" · ")
+
         ModalBottomSheet(
             onDismissRequest = { selectedEntry = null },
-            containerColor = CardDark,
-            contentColor = Color.White
+            containerColor = SurfaceCard,
+            contentColor = InkPrimary
         ) {
             Column(
                 Modifier
@@ -981,59 +898,66 @@ fun FranchiseDetail(
                 Row(verticalAlignment = Alignment.Top) {
                     CoverImage(
                         entry = entry,
-                        accent = accent,
                         modifier = Modifier
-                            .width(110.dp)
-                            .height(165.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .width(96.dp)
+                            .height(144.dp)
+                            .clip(RoundedCornerShape(8.dp))
                     )
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
-                        ChipSmall("#$orderNum in ${mode.label}", accent.copy(alpha = 0.25f), Color.White)
-                        Spacer(Modifier.height(8.dp))
                         Text(
-                            entry.title,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.ExtraBold
+                            "#$orderNum · ${mode.label.uppercase()}",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium,
+                            letterSpacing = 0.8.sp,
+                            color = AccentAmber
                         )
                         Spacer(Modifier.height(6.dp))
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            ChipSmall("${entry.type.emoji} ${entry.type.label}")
-                            ChipSmall("📅 ${entry.year}")
-                            if (entry.runtimeNote.isNotEmpty()) ChipSmall("⏱ ${entry.runtimeNote}")
-                            if (entry.phase.isNotEmpty()) ChipSmall(entry.phase)
-                        }
+                        Text(
+                            entry.title,
+                            fontSize = 20.sp,
+                            lineHeight = 25.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = InkPrimary
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            metaParts,
+                            fontSize = 13.sp,
+                            lineHeight = 18.sp,
+                            color = InkSecondary
+                        )
                     }
                 }
                 if (entry.synopsis.isNotEmpty()) {
                     Spacer(Modifier.height(16.dp))
                     Text(
                         entry.synopsis,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFFDDE1F2),
-                        lineHeight = 22.sp
+                        fontSize = 14.sp,
+                        lineHeight = 21.sp,
+                        color = InkSecondary
                     )
                 }
                 Spacer(Modifier.height(20.dp))
                 Button(
                     onClick = { onToggle(entry.id) },
-                    modifier = Modifier.fillMaxWidth().height(50.dp),
-                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isDone) DoneGreen else accent
+                        containerColor = if (isDone) DoneSage else InkPrimary,
+                        contentColor = InkOnLight
                     )
                 ) {
                     Icon(
                         if (isDone) Icons.Filled.CheckCircle else Icons.Filled.Check,
-                        contentDescription = null
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        if (isDone) "Completed — Tap to Unmark" else "Mark as Completed",
-                        fontWeight = FontWeight.Bold
+                        if (isDone) "Completed" else "Mark as Completed",
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 14.sp
                     )
                 }
             }
@@ -1058,129 +982,100 @@ fun SearchScreen(
         }
     }
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        OutlinedTextField(
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
+        TextField(
             value = query,
             onValueChange = { query = it },
-            placeholder = { Text("Search movies, books, cartoons, franchises…", color = TextMuted) },
-            leadingIcon = { Icon(Icons.Filled.Search, null, tint = TextMuted) },
+            placeholder = { Text("Search movies, books, shows, franchises", color = InkMuted, fontSize = 14.sp) },
+            leadingIcon = { Icon(Icons.Filled.Search, null, tint = InkMuted) },
             trailingIcon = {
                 if (query.isNotEmpty()) {
                     IconButton(onClick = { query = "" }) {
-                        Icon(Icons.Filled.Close, contentDescription = "Clear", tint = TextMuted)
+                        Icon(Icons.Filled.Close, contentDescription = "Clear", tint = InkMuted)
                     }
                 }
             },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)),
             singleLine = true,
-            shape = RoundedCornerShape(14.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = CardDark,
-                unfocusedContainerColor = CardDark,
-                focusedBorderColor = AccentPurple,
-                unfocusedBorderColor = BorderSubtle
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = SurfaceCard,
+                unfocusedContainerColor = SurfaceCard,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+                focusedTextColor = InkPrimary,
+                unfocusedTextColor = InkPrimary,
+                cursorColor = AccentAmber
             )
         )
         Spacer(Modifier.height(10.dp))
 
-        // Horizontally scrollable filter chips (fixed!)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
-                FilterChip(
-                    selected = typeFilter == null,
-                    onClick = { typeFilter = null },
-                    label = { Text("All") },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = AccentPurple,
-                        selectedLabelColor = Color.White,
-                        containerColor = CardDark,
-                        labelColor = TextMuted
-                    ),
-                    border = FilterChipDefaults.filterChipBorder(
-                        enabled = true,
-                        selected = typeFilter == null,
-                        borderColor = BorderSubtle
-                    )
-                )
+                PillTab(label = "All", selected = typeFilter == null, onClick = { typeFilter = null })
             }
             items(MediaType.entries) { t ->
                 val sel = typeFilter == t
-                FilterChip(
+                PillTab(
+                    label = t.label,
                     selected = sel,
-                    onClick = { typeFilter = if (sel) null else t },
-                    label = { Text("${t.emoji} ${t.label}") },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = AccentPurple,
-                        selectedLabelColor = Color.White,
-                        containerColor = CardDark,
-                        labelColor = TextMuted
-                    ),
-                    border = FilterChipDefaults.filterChipBorder(
-                        enabled = true,
-                        selected = sel,
-                        borderColor = BorderSubtle
-                    )
+                    onClick = { typeFilter = if (sel) null else t }
                 )
             }
         }
 
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
         Text(
             "${results.size} result${if (results.size == 1) "" else "s"}",
-            color = TextMuted,
-            style = MaterialTheme.typography.labelMedium
+            color = InkMuted,
+            fontSize = 12.sp
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(6.dp))
+        HorizontalDivider(color = DividerLine, thickness = 0.5.dp)
 
-        LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxSize()
-        ) {
+        LazyColumn(modifier = Modifier.fillMaxSize()) {
             itemsIndexed(results, key = { _, p -> p.second.id }) { _, (f, e) ->
                 val isDone = e.id in doneIds
-                Card(
-                    modifier = Modifier.fillMaxWidth().clickable { onOpenFranchise(f.id) },
-                    shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(containerColor = CardDark),
-                    border = BorderStroke(1.dp, BorderSubtle)
-                ) {
-                    Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onOpenFranchise(f.id) }
+                            .padding(vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         CoverImage(
                             entry = e,
-                            accent = Color(f.colorHex),
                             modifier = Modifier
-                                .width(50.dp)
-                                .height(74.dp)
-                                .clip(RoundedCornerShape(8.dp))
+                                .width(44.dp)
+                                .height(66.dp)
+                                .clip(RoundedCornerShape(6.dp))
                         )
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
                                 e.title,
-                                fontWeight = FontWeight.SemiBold,
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 14.sp,
                                 textDecoration = if (isDone) TextDecoration.LineThrough else TextDecoration.None,
-                                color = if (isDone) TextMuted else Color.White,
+                                color = if (isDone) InkMuted else InkPrimary,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
                             )
                             Spacer(Modifier.height(2.dp))
                             Text(
-                                "${f.emoji} ${f.name} • ${e.year}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = TextMuted,
+                                "${f.name} · ${e.type.label} · ${e.year}",
+                                fontSize = 12.sp,
+                                color = InkSecondary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
-                        Checkbox(
+                        CheckCircleButton(
                             checked = isDone,
-                            onCheckedChange = { onToggle(e.id) },
-                            colors = CheckboxDefaults.colors(
-                                checkedColor = DoneGreen,
-                                uncheckedColor = TextMuted
-                            )
+                            onToggle = { onToggle(e.id) }
                         )
                     }
+                    HorizontalDivider(color = DividerLine, thickness = 0.5.dp)
                 }
             }
             item { Spacer(Modifier.height(16.dp)) }
@@ -1226,62 +1121,59 @@ fun ProgressScreen(
         }
     }
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        // 3-stat dashboard
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StatCard("Completed", "${doneIds.size}/$totalTitles", AccentPurple, Modifier.weight(1f))
-            StatCard("Active", "$startedFranchises", Color(0xFFFFB74D), Modifier.weight(1f))
-            StatCard("Finished 🏆", "$finishedFranchises", DoneGreen, Modifier.weight(1f))
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp)) {
+        // Editorial 3-column stat bar (no rainbow bordered cards)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min)
+                .padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            StatColumn(value = "${doneIds.size}", label = "of $totalTitles done", modifier = Modifier.weight(1f))
+            Box(Modifier.width(1.dp).fillMaxHeight().background(DividerLine))
+            StatColumn(value = "$startedFranchises", label = "In progress", modifier = Modifier.weight(1f))
+            Box(Modifier.width(1.dp).fillMaxHeight().background(DividerLine))
+            StatColumn(value = "$finishedFranchises", label = "Finished", modifier = Modifier.weight(1f))
         }
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(14.dp))
 
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(ProgressFilter.entries) { pf ->
-                val sel = filter == pf
-                FilterChip(
-                    selected = sel,
-                    onClick = { filter = pf },
-                    label = { Text(pf.label) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = AccentPurple,
-                        selectedLabelColor = Color.White,
-                        containerColor = CardDark,
-                        labelColor = TextMuted
-                    ),
-                    border = FilterChipDefaults.filterChipBorder(
-                        enabled = true,
-                        selected = sel,
-                        borderColor = BorderSubtle
-                    )
+                PillTab(
+                    label = pf.label,
+                    selected = filter == pf,
+                    onClick = { filter = pf }
                 )
             }
         }
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(14.dp))
+        HorizontalDivider(color = DividerLine, thickness = 0.5.dp)
 
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxSize()) {
+        LazyColumn(modifier = Modifier.fillMaxSize()) {
             items(list, key = { it.id }) { f ->
                 val doneCount = f.entries.count { it.id in doneIds }
                 val pct = if (f.entries.isEmpty()) 0f else doneCount.toFloat() / f.entries.size
+                val isComplete = doneCount == f.entries.size && f.entries.isNotEmpty()
                 val nextUp = f.entries.firstOrNull { it.id !in doneIds }
-                val accent = Color(f.colorHex)
 
-                Card(
-                    modifier = Modifier.fillMaxWidth().clickable { onOpenFranchise(f.id) },
-                    shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(containerColor = CardDark),
-                    border = BorderStroke(1.dp, BorderSubtle)
-                ) {
-                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onOpenFranchise(f.id) }
+                            .padding(vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         (nextUp ?: f.heroEntry)?.let { coverEntry ->
                             CoverImage(
                                 entry = coverEntry,
-                                accent = accent,
                                 modifier = Modifier
-                                    .width(46.dp)
-                                    .height(68.dp)
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .width(42.dp)
+                                    .height(63.dp)
+                                    .clip(RoundedCornerShape(6.dp))
                             )
                             Spacer(Modifier.width(12.dp))
                         }
@@ -1289,25 +1181,24 @@ fun ProgressScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     f.name,
-                                    fontWeight = FontWeight.Bold,
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 14.sp,
+                                    color = InkPrimary,
                                     modifier = Modifier.weight(1f),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    "$doneCount/${f.entries.size}",
-                                    color = if (doneCount == f.entries.size) DoneGreen else TextMuted,
-                                    fontWeight = FontWeight.SemiBold,
+                                    "$doneCount / ${f.entries.size}",
+                                    color = if (isComplete) DoneSage else InkSecondary,
                                     fontSize = 12.sp
                                 )
-                                if (doneCount == f.entries.size && f.entries.isNotEmpty()) {
-                                    Text(" 🏆", fontSize = 14.sp)
-                                }
                             }
                             if (nextUp != null && doneCount > 0) {
+                                Spacer(Modifier.height(2.dp))
                                 Text(
-                                    "Next up: ${nextUp.title}",
-                                    color = TextMuted,
+                                    "Next: ${nextUp.title}",
+                                    color = InkMuted,
                                     fontSize = 12.sp,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -1318,13 +1209,14 @@ fun ProgressScreen(
                                 progress = { pct },
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(6.dp)
-                                    .clip(RoundedCornerShape(3.dp)),
-                                color = if (doneCount == f.entries.size) DoneGreen else accent,
-                                trackColor = ElevatedDark
+                                    .height(3.dp)
+                                    .clip(RoundedCornerShape(2.dp)),
+                                color = if (isComplete) DoneSage else AccentAmber,
+                                trackColor = SurfaceSubtle
                             )
                         }
                     }
+                    HorizontalDivider(color = DividerLine, thickness = 0.5.dp)
                 }
             }
             item { Spacer(Modifier.height(16.dp)) }
@@ -1333,17 +1225,10 @@ fun ProgressScreen(
 }
 
 @Composable
-private fun StatCard(label: String, value: String, color: Color, modifier: Modifier = Modifier) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(14.dp),
-        color = CardDark,
-        border = BorderStroke(1.dp, BorderSubtle)
-    ) {
-        Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(value, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = color)
-            Spacer(Modifier.height(2.dp))
-            Text(label, fontSize = 11.sp, color = TextMuted)
-        }
+private fun StatColumn(value: String, label: String, modifier: Modifier = Modifier) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(value, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = InkPrimary)
+        Spacer(Modifier.height(2.dp))
+        Text(label, fontSize = 11.sp, color = InkMuted)
     }
 }
